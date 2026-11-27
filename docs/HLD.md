@@ -12,7 +12,7 @@ A hosted web application (installable on a phone as a PWA) that combines AI with
 | Extensibility | New input sources, output formats and service connections can be added through adapters (see [Extension points](#extension-points)) |
 
 **Scale:** one user, a handful of concurrent jobs, one small server, no GPU assumed.
-**Budget:** target about $25/month all-in, hard ceiling $50 (see [Cost](#8-operations-backup--cost)).
+**Budget:** target about $25/month all-in; avoid exceeding $50 without a compelling reason (see [Cost](#8-operations-backup--cost)).
 **Non-goals:** billing, public sharing, real-time collaboration, native app-store release.
 
 ### Key use cases
@@ -157,7 +157,7 @@ flowchart LR
 | Max for Live device (e.g. in-Live "send to cer10.ai" panel) | ❌ not supported | Suite, or Standard + Max for Live add-on |
 | Many stems in one project | ⚠️ limited to 8 audio/MIDI tracks and 16 scenes | Standard or Suite |
 
-**Recommendation:** stay on Lite for now. File-based import and Remote Script control need no upgrade. Upgrade to Standard only if the 8-track limit becomes a problem for multi-stem projects, and to Suite only if you want a Max for Live device. Verify against Ableton's current edition comparison before buying.
+**Recommendation:** stay on Lite for now. File-based import needs no upgrade; verify Remote Script compatibility before relying on it. Consider an upgrade only if a verified limitation blocks a desired workflow, and check Ableton's current edition comparison before buying.
 
 ### Extension points
 
@@ -293,7 +293,7 @@ The stack has two layers: a **reasoning LLM** (analysis, categorization, tool-ca
 
 ## 4. Security & Auth
 
-- **Login:** OpenID Connect (OIDC) so any IDP/SSO can be plugged in. Recommended free start: sign in with GitHub or Google directly through OIDC (no extra service to run), restricted to an allowlist of one account, with passkeys/2FA enabled on that account. Because the code only speaks OIDC, you can later switch to a free-tier managed IDP (Auth0, Clerk) or a self-hosted one (Authentik, Keycloak) without code changes. Cloudflare Access (free tier) can optionally sit in front of the app as an extra layer.
+- **Login:** Use an OpenID Connect (OIDC)-compatible identity provider, restricted to an allowlist of one account, with passkeys/2FA enabled where available. Google is a candidate; GitHub login would require an OIDC-compatible identity provider that supports it. Provider selection remains open; see [ADR-003](adr/003-oidc-and-user-scoping.md).
 - **Multi-user readiness:** every table row and object-storage key is scoped by `user_id`, and every query filters by it. Adding users is then a configuration change.
 - **Internet-facing hardening:** HTTPS only, secure session cookies or short-lived tokens, rate limiting, upload size/type limits, and a firewall exposing only 80/443.
 - **Untrusted files:** run `ffmpeg`, OMR and other parsers in the worker containers (non-root, resource-limited), never in the API process.
@@ -407,7 +407,7 @@ Rules: inputs and outputs are Assets, tools are idempotent and cache by input ha
 
 ### Monthly cost and budget (estimate, verify current pricing)
 
-Target: about **$25/month all-in**; hard ceiling **$50**.
+Target: about **$25/month all-in**; do not exceed **$50** without a compelling reason.
 
 | Item | Typical | Notes |
 |------|---------|-------|
@@ -417,12 +417,12 @@ Target: about **$25/month all-in**; hard ceiling **$50**.
 | LLM APIs (orchestration + audio understanding) | $5-8 | Mid-tier models, short prompts, cached results |
 | On-demand GPU (occasional) | $0-5 | Pay per use only |
 | CI/CD, registry, scanning (public repo) | $0 | |
-| IDP (GitHub/Google OIDC) | $0 | |
+| IDP (free-tier OIDC candidate) | $0 | Provider not yet selected |
 | **Total** | **~$15-30** | |
 
 **Spend-cap strategy**
 1. Use prepaid credits or provider-side monthly spend limits for LLM and GPU services, so overruns are blocked at the source.
-2. The app logs cost per job and refuses new LLM/GPU jobs once the month's spend reaches a configured limit (default $40, leaving headroom below $50). Alerts at 50% and 80%.
+2. The app logs cost per job and refuses new LLM/GPU jobs at a configured limit derived from the remaining all-in budget after other costs, with alerts at 50% and 80%. Account for estimated, pending and concurrent usage; provider billing delays and services without hard caps may still cause overruns.
 3. Audio generation and large-batch separation are the only features likely to approach the ceiling, so they sit behind explicit confirmation and late milestones.
 4. A reason to exceed $25 (up to $50) should be a deliberate choice, e.g. a larger VPS for faster CPU processing.
 
@@ -459,12 +459,12 @@ Open questions: which VPS size handles Demucs acceptably; which LLM provider is 
 
 ## 11. ADR Index
 
-Create short records in `docs/adr/` as decisions are made. Suggested initial set:
+Initial records capture proposed decisions and outstanding validation:
 
-1. ADR-001: Python backend with Postgres-backed queue
-2. ADR-002: PWA-first frontend, Tauri companion later
-3. ADR-003: OIDC authentication (GitHub/Google start) with `user_id` scoping
-4. ADR-004: Object storage provider and backup policy
-5. ADR-005: LLM provider(s) and budget policy
-6. ADR-006: Input/output adapter interface (extension points)
-7. ADR-007: Ableton integration approach (file-based first, Remote Script later; Lite vs. upgrade)
+1. [ADR-001: Python backend with PostgreSQL-backed queue](adr/001-python-backend-postgres-queue.md)
+2. [ADR-002: PWA-first frontend and later desktop companion](adr/002-pwa-first-frontend.md)
+3. [ADR-003: OIDC authentication and user scoping](adr/003-oidc-and-user-scoping.md)
+4. [ADR-004: Object storage and backups](adr/004-object-storage-and-backups.md)
+5. [ADR-005: AI providers and budget policy](adr/005-ai-providers-and-budget.md)
+6. [ADR-006: Input and output adapter interface](adr/006-input-output-adapters.md)
+7. [ADR-007: Ableton Live integration](adr/007-ableton-integration.md)

@@ -25,7 +25,7 @@ If code and HLD disagree, stop and ask, or update the HLD in the same change.
 | AI | Two-tier hosted LLMs (orchestration, audio understanding) plus self-hosted audio models: pYIN/CREPE, Basic Pitch, Demucs, librosa/Essentia, Audiveris/homr |
 | Storage | PostgreSQL (pgvector later), S3-compatible object storage (R2/B2; local filesystem or MinIO in dev) |
 | Hosting | One small VPS, Docker Compose, Caddy for HTTPS |
-| Auth | OIDC (GitHub/Google to start), allowlisted to one user |
+| Auth | OIDC-compatible identity provider, allowlisted to one user; provider selection open |
 | CI/CD | Free GitHub Actions on a public repo, images to GHCR |
 
 ## Planned layout
@@ -98,7 +98,7 @@ Run the smallest relevant lint/test command after a change, and the full set bef
 
 ## Budget
 
-Target about $25/month all-in; hard ceiling $50. Features that spend money (LLM calls, GPU, audio generation) must log per-job cost, respect the configured monthly spend limit, and ask for confirmation when large. Prefer cached results and cheaper models where quality is acceptable.
+Target about $25/month all-in; do not exceed $50 without a compelling reason. Features that spend money (LLM calls, GPU, audio generation) must log per-job cost, respect the configured monthly spend limit, and ask for confirmation when large. Prefer cached results and cheaper models where quality is acceptable.
 
 ## Boundaries
 
