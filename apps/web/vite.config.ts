@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'cer10.ai',
-        short_name: 'cer10',
+        name: 'Motif',
+        short_name: 'Motif',
         description: 'AI-assisted music creation, analysis and experimentation',
         start_url: '/',
         scope: '/',

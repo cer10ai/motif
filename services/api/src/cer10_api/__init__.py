@@ -1,1 +1,1 @@
-"""cer10.ai API."""
+"""Motif API."""

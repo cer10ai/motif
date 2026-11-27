@@ -1,4 +1,6 @@
-# cer10.ai – High Level Design (HLD)
+# Motif – High Level Design (HLD)
+
+> **Naming:** the product is **Motif**. `cer10` is the organization; the repo is `cer10ai` and the domains are `cer10.ai` and `cer10.dev`. Internal identifiers (`cer10_api`, `@cer10ai/*`, GHCR images) use the org name.
 
 A hosted web application (installable on a phone as a PWA) that combines AI with Digital Audio Workstations (DAW) for music creation, analysis, and experimentation. It is built for **personal use**, grown incrementally with AI assistance, and designed so multi-user support is a small step rather than a rewrite.
 
@@ -154,7 +156,7 @@ flowchart LR
 |------|------|-------------------|
 | Import audio/MIDI files by drag-and-drop | ✅ | No |
 | Python Remote Script control (AbletonOSC) | ✅ (verify on your install) | No |
-| Max for Live device (e.g. in-Live "send to cer10.ai" panel) | ❌ not supported | Suite, or Standard + Max for Live add-on |
+| Max for Live device (e.g. in-Live "send to Motif" panel) | ❌ not supported | Suite, or Standard + Max for Live add-on |
 | Many stems in one project | ⚠️ limited to 8 audio/MIDI tracks and 16 scenes | Standard or Suite |
 
 **Recommendation:** stay on Lite for now. File-based import needs no upgrade; verify Remote Script compatibility before relying on it. Consider an upgrade only if a verified limitation blocks a desired workflow, and check Ableton's current edition comparison before buying.

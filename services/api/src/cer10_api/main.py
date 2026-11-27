@@ -8,7 +8,7 @@ from cer10_api.settings import Settings, get_settings
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(
-        title="cer10.ai API",
+        title="Motif API",
         docs_url=None,
         redoc_url=None,
         openapi_url=None if settings.is_prod else "/api/openapi.json",
@@ -18,7 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.session_secret,
-        session_cookie="cer10_session",
+        session_cookie="motif_session",
         max_age=settings.session_max_age_seconds,
         same_site="lax",
         https_only=settings.is_prod,

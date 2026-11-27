@@ -1,4 +1,6 @@
-# cer10.ai
+# Motif
+
+*Motif is built by cer10 (`cer10.ai`, `cer10.dev`).*
 
 A web/mobile/desktop application integrated with Artificial Intelligence (AI) and Digital Audio Workstations (DAW) for music creation, analysis, and experimentation.
 

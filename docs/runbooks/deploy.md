@@ -2,7 +2,7 @@
 
 Target: one small VPS (Ubuntu/Debian) running Docker Compose. Caddy terminates HTTPS automatically. Images are built by GitHub Actions, pushed to GHCR, and pulled by the server over SSH.
 
-Placeholders: `cer10.example.com` = your domain, `deploy` = the server's deploy user.
+Placeholders: `motif.cer10.ai` = your domain, `deploy` = the server's deploy user.
 
 ## 1. Provision the server
 
@@ -23,7 +23,7 @@ Placeholders: `cer10.example.com` = your domain, `deploy` = the server's deploy 
 
 1. Google Cloud Console → create a project → *APIs & Services → OAuth consent screen* (External; add yourself as a test user; keeping it in Testing is fine for one user).
 2. *Credentials → Create credentials → OAuth client ID → Web application*.
-3. Authorized redirect URI: `https://cer10.example.com/auth/callback` (exact match).
+3. Authorized redirect URI: `https://motif.cer10.ai/auth/callback` (exact match).
 4. Save the client ID and secret. Login is also restricted by `ALLOWED_EMAILS` in the app.
 
 ## 3. Server environment file
@@ -31,8 +31,8 @@ Placeholders: `cer10.example.com` = your domain, `deploy` = the server's deploy 
 On the server, create `/home/deploy/cer10ai/.env` (mode 600) from [`.env.example`](../../.env.example). The values that matter:
 
 ```text
-SITE_ADDRESS=cer10.example.com
-BASE_URL=https://cer10.example.com
+SITE_ADDRESS=motif.cer10.ai
+BASE_URL=https://motif.cer10.ai
 APP_ENV=prod
 SESSION_SECRET=<output of: openssl rand -base64 48>
 OIDC_CLIENT_ID=<from Google>
@@ -63,9 +63,9 @@ The *Deploy* workflow builds and publishes `ghcr.io/<owner>/cer10ai-api` and `-w
 
 ## 6. Verify (M0 acceptance)
 
-- `https://cer10.example.com/api/health` returns `{"status":"ok"}`.
+- `https://motif.cer10.ai/api/health` returns `{"status":"ok"}`.
 - Opening the site shows *Sign in with Google*; your allowlisted account signs in; another Google account gets 403.
-- Phone: open the site in Chrome (Android) or Safari (iOS) → *Install app* / *Add to Home Screen* → it opens standalone with the cer10.ai icon.
+- Phone: open the site in Chrome (Android) or Safari (iOS) → *Install app* / *Add to Home Screen* → it opens standalone with the Motif icon.
 - `docker compose ps` shows both services healthy.
 
 ## Rollback

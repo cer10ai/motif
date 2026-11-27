@@ -1,7 +1,7 @@
 [project]
 name = "cer10-api"
 version = "0.1.0"
-description = "cer10.ai API"
+description = "Motif API"
 requires-python = ">=3.12"
 dependencies = [
     "authlib>=1.9.10",

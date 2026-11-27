@@ -1,4 +1,4 @@
-# Copilot instructions for cer10.ai
+# Copilot instructions for Motif (cer10 org)
 
 Full guidance is in [AGENTS.md](../AGENTS.md); the architecture is in [docs/HLD.md](../docs/HLD.md). Read them before non-trivial changes. This file lists the rules that matter most.
 

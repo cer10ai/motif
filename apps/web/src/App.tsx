@@ -19,7 +19,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>cer10.ai</h1>
+      <h1>Motif</h1>
       {state.status === 'loading' && <p>Loading…</p>}
       {state.status === 'error' && <p role="alert">Could not reach the server. Try again later.</p>}
       {state.status === 'ready' && !state.user && (
