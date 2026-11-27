@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 cer10.ai is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
 
-**Status:** design phase. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo.
+**Status:** Milestone 0 (foundation) is scaffolded: monorepo, CI, Docker Compose, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo.
 
 ## Source of truth
 
@@ -30,7 +30,7 @@ If code and HLD disagree, stop and ask, or update the HLD in the same change.
 
 ## Planned layout
 
-Create folders only when the milestone needs them.
+Create folders only when the milestone needs them. Present now: `apps/web/`, `services/api/`, `infra/`, `docs/`.
 
 ```text
 apps/web/          React + TS PWA
@@ -47,11 +47,20 @@ Tooling: pnpm workspaces (TypeScript), `uv` (Python), OpenAPI-generated client s
 
 ## Commands
 
-No build tooling exists yet. When you scaffold a package, add its real commands here and keep this section accurate. Expected set, once created:
+Python API (run in `services/api/`):
 
-- Python: `uv sync`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`, type check with `uv run pyright` or `mypy`
-- TypeScript: `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build`
-- Stack: `docker compose up` from `infra/`
+- `uv sync` install, `uv run pytest` test, `uv run ruff check .` lint, `uv run ruff format .` format, `uv run pyright` type check
+- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
+
+Web (run from the repo root):
+
+- `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build` (all use `pnpm -r`)
+- Dev server: `pnpm --filter @cer10ai/web dev` (proxies `/api` and `/auth` to `localhost:8000`)
+- TypeScript is pinned to 6.x because typescript-eslint does not support 7.x yet; revisit when it does.
+
+Stack (from `infra/`): copy `.env.example` to `.env.local`, then
+`ENV_FILE=.env.local docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.local up --build`.
+Deploying: [docs/runbooks/deploy.md](docs/runbooks/deploy.md).
 
 Run the smallest relevant lint/test command after a change, and the full set before finishing a milestone.
 
