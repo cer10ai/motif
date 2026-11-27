@@ -337,7 +337,7 @@ flowchart LR
 
 ### Working with AI assistance
 
-- Keep `AGENTS.md` / `.github/copilot-instructions.md` at the repo root with conventions, commands, and layout so AI sessions stay consistent.
+- Keep `AGENTS.md` (repo root) and `.github/copilot-instructions.md` with conventions, commands, and layout so AI sessions stay consistent.
 - Record each key choice as a short ADR (see [ADR index](#11-adr-index)).
 - Keep modules small and typed. Each worker follows the contract below, so new capabilities are added without touching the orchestrator.
 
