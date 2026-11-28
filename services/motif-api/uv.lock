@@ -47,7 +47,7 @@ wheels = [
 ]
 
 [[package]]
-name = "cer10-api"
+name = "cer10ai-motif-api"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

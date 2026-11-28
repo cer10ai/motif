@@ -166,7 +166,7 @@ importers:
 
   .: {}
 
-  apps/web:
+  apps/motif-web:
     dependencies:
       react:
         specifier: ^19.3.1

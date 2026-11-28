@@ -6,8 +6,8 @@ from fastapi import Request
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 
-from cer10_api.main import create_app
-from cer10_api.settings import Settings
+from cer10ai_motif_api.main import create_app
+from cer10ai_motif_api.settings import Settings
 
 
 class FakeOidc:

@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 ## Project
 
-**Motif** (product; built by the cer10 org, repo `cer10ai`, domains `cer10.ai` / `cer10.dev`) is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
+**Motif** (product of the cer10 org; repo `cer10ai`, domains `cer10.ai` / `cer10.dev`) is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
 
 **Status:** Milestone 0 (foundation) is scaffolded: monorepo, CI, Docker Compose, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo.
 
@@ -28,34 +28,46 @@ If code and HLD disagree, stop and ask, or update the HLD in the same change.
 | Auth | OIDC-compatible identity provider, allowlisted to one user; provider selection open |
 | CI/CD | Free GitHub Actions on a public repo, images to GHCR |
 
+## Naming conventions
+
+Apply these to every new package, service, folder, image and doc. Full detail in [docs/HLD.md](docs/HLD.md#naming-conventions).
+
+1. **Organization:** `cer10`. **Product:** Motif (`motif`).
+2. **Domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, libraries, coding utilities and DX (`cer10.dev`).
+3. **npm packages:** `@cer10ai/<product>-<area>`, e.g. `@cer10ai/motif-web`.
+4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`. Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/<owner>/cer10ai-motif-api`.
+5. **Folders:** top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Apps, services and packages directly below them are prefixed with the product: `apps/motif-web/`, `services/motif-api/`. Product-specific files in shared folders are prefixed too (`infra/motif-api.Dockerfile`).
+6. **Compose services:** `motif-api`, `motif-proxy` (project `cer10ai`). Server deploy dir: `/home/deploy/motif`. Repo: `cer10ai`.
+7. **User-facing text** (page title, PWA name, cookies) uses only the product name: Motif / `motif_session`.
+
 ## Planned layout
 
-Create folders only when the milestone needs them. Present now: `apps/web/`, `services/api/`, `infra/`, `docs/`.
+Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `services/motif-api/`, `infra/`, `docs/`.
 
 ```text
-apps/web/          React + TS PWA
-apps/companion/    Tauri desktop companion (later)
-services/api/      FastAPI
-services/workers/  audio/ML tools, one module per tool
-packages/shared/   OpenAPI-generated client, job schemas
-infra/             docker-compose, Caddyfile, deploy scripts
-fixtures/          small self-made or CC0 audio/MIDI/score samples
-docs/              HLD, ADRs, runbooks
+apps/motif-web/        React + TS PWA
+apps/motif-companion/  Tauri desktop companion (later)
+services/motif-api/    FastAPI
+services/motif-workers/ audio/ML tools, one module per tool
+packages/motif-shared/ OpenAPI-generated client, job schemas
+infra/                 docker-compose, Caddyfile, Dockerfiles, deploy scripts
+fixtures/              small self-made or CC0 audio/MIDI/score samples
+docs/                  HLD, ADRs, runbooks
 ```
 
 Tooling: pnpm workspaces (TypeScript), `uv` (Python), OpenAPI-generated client so frontend and backend types stay in sync.
 
 ## Commands
 
-Python API (run in `services/api/`):
+Python API (run in `services/motif-api/`):
 
 - `uv sync` install, `uv run pytest` test, `uv run ruff check .` lint, `uv run ruff format .` format, `uv run pyright` type check
-- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
+- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
 
 Web (run from the repo root):
 
 - `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build` (all use `pnpm -r`)
-- Dev server: `pnpm --filter @cer10ai/web dev` (proxies `/api` and `/auth` to `localhost:8000`)
+- Dev server: `pnpm --filter @cer10ai/motif-web dev` (proxies `/api` and `/auth` to `localhost:8000`)
 - TypeScript is pinned to 6.x because typescript-eslint does not support 7.x yet; revisit when it does.
 
 Stack (from `infra/`): copy `.env.example` to `.env.local`, then

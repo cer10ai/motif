@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from cer10_api.auth import safe_next
-from cer10_api.settings import Settings
+from cer10ai_motif_api.auth import safe_next
+from cer10ai_motif_api.settings import Settings
 
 from .conftest import FakeOidc
 

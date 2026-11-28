@@ -14,7 +14,7 @@ Placeholders: `motif.cer10.ai` = your domain, `deploy` = the server's deploy use
 
    ```bash
    sudo adduser --disabled-password deploy && sudo usermod -aG docker deploy
-   sudo -u deploy mkdir -p /home/deploy/cer10ai
+   sudo -u deploy mkdir -p /home/deploy/motif
    ```
 
 6. Create a **dedicated** SSH key for CI (`ssh-keygen -t ed25519 -f deploy_key -N ""`) and add `deploy_key.pub` to `/home/deploy/.ssh/authorized_keys`.
@@ -28,7 +28,7 @@ Placeholders: `motif.cer10.ai` = your domain, `deploy` = the server's deploy use
 
 ## 3. Server environment file
 
-On the server, create `/home/deploy/cer10ai/.env` (mode 600) from [`.env.example`](../../.env.example). The values that matter:
+On the server, create `/home/deploy/motif/.env` (mode 600) from [`.env.example`](../../.env.example). The values that matter:
 
 ```text
 SITE_ADDRESS=motif.cer10.ai
@@ -51,7 +51,7 @@ ALLOWED_EMAILS=you@gmail.com
    - `DEPLOY_USER`: `deploy`
    - `DEPLOY_SSH_KEY`: contents of the private `deploy_key`
    - `DEPLOY_KNOWN_HOSTS`: output of `ssh-keyscan -t ed25519 <host>` (verify the fingerprint against the provider console)
-4. Variable `DEPLOY_PATH` = `/home/deploy/cer10ai`.
+4. Variable `DEPLOY_PATH` = `/home/deploy/motif`.
 
 ## 5. First deploy
 
@@ -59,7 +59,7 @@ ALLOWED_EMAILS=you@gmail.com
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-The *Deploy* workflow builds and publishes `ghcr.io/<owner>/cer10ai-api` and `-web`, copies `infra/docker-compose.yml` to the server, then runs `docker compose pull && up -d`. Caddy requests the TLS certificate on first start (DNS must resolve and ports 80/443 must be open).
+The *Deploy* workflow builds and publishes `ghcr.io/<owner>/cer10ai-motif-api` and `-motif-web`, copies `infra/docker-compose.yml` to the server, then runs `docker compose pull && up -d`. Caddy requests the TLS certificate on first start (DNS must resolve and ports 80/443 must be open).
 
 ## 6. Verify (M0 acceptance)
 
@@ -80,8 +80,8 @@ docker compose pull && docker compose up -d
 ## Troubleshooting
 
 - **`redirect_uri_mismatch`**: the Google redirect URI must equal `BASE_URL` + `/auth/callback` exactly.
-- **API container exits at start**: `docker compose logs api` shows which prod setting failed validation.
-- **No certificate**: check DNS resolves to the server and ports 80/443 are reachable; `docker compose logs proxy`.
+- **API container exits at start**: `docker compose logs motif-api` shows which prod setting failed validation.
+- **No certificate**: check DNS resolves to the server and ports 80/443 are reachable; `docker compose logs motif-proxy`.
 - **Stale UI after deploy**: the service worker auto-updates; close and reopen the installed app.
 
 ## Local stack

@@ -1,11 +1,11 @@
 # Local profile: build images from source instead of pulling them.
 #   ENV_FILE=.env.local docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.local up --build
 services:
-  api:
+  motif-api:
     build:
       context: ..
-      dockerfile: infra/api.Dockerfile
-  proxy:
+      dockerfile: infra/motif-api.Dockerfile
+  motif-proxy:
     build:
       context: ..
-      dockerfile: infra/web.Dockerfile
+      dockerfile: infra/motif-web.Dockerfile

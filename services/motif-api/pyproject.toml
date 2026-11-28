@@ -1,5 +1,5 @@
 [project]
-name = "cer10-api"
+name = "cer10ai-motif-api"
 version = "0.1.0"
 description = "Motif API"
 requires-python = ">=3.12"

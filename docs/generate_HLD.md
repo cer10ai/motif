@@ -78,6 +78,12 @@ The application source code will be in a monorepo hosted on Github using the pub
 3. The application will be built incrementally by me with AI assistance. Prefer small vertical slices that are each usable end-to-end.
 4. The HLD must support AI-assisted development: a consistent monorepo layout, typed interfaces, a documented job/tool contract for workers, and architecture decision records (ADRs) for key choices.
 5. Include a lightweight testing strategy (small golden audio/MIDI/score fixtures, unit tests, integration tests per worker, mocked external services).
+6. Naming conventions (the HLD must include and follow these):
+   1. Primary organization name: `cer10`.
+   2. Top-level domains: `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`).
+   3. npm packages: scope `@cer10ai`, then product (`motif`), then area (`web`, `ui`, `api`, ...). Example: `@cer10ai/motif-web`.
+   4. Services (deployables, images, Python distributions): `cer10ai-<product>-<area>`. Example: `cer10ai-motif-api`.
+   5. Workspace folders: top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`). Apps and services directly below them are prefixed with the product name so multiple products can share the repo or be moved out easily. Examples: `apps/motif-web/`, `services/motif-api/`.
 
 ## Content & Legal Stance
 

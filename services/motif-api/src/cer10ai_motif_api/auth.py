@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from cer10_api.settings import Settings
+from cer10ai_motif_api.settings import Settings
 
 DEV_USER = {"sub": "local-dev", "email": "dev@localhost", "name": "Local Dev"}
 

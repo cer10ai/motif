@@ -14,7 +14,7 @@
 
 	@backend path /api/* /auth/*
 	handle @backend {
-		reverse_proxy api:8000
+		reverse_proxy motif-api:8000
 	}
 
 	handle {

@@ -10,8 +10,8 @@ Personal-use, hosted PWA. Design: [docs/HLD.md](docs/HLD.md). Decisions: [docs/a
 
 | Path | Contents |
 |------|----------|
-| `apps/web/` | React + TypeScript PWA (Vite) |
-| `services/api/` | FastAPI API with OIDC login (uv) |
+| `apps/motif-web/` | React + TypeScript PWA (Vite), `@cer10ai/motif-web` |
+| `services/motif-api/` | FastAPI API with OIDC login (uv), `cer10ai-motif-api` |
 | `infra/` | Dockerfiles, Caddyfile, Docker Compose |
 | `docs/` | HLD, ADRs, runbooks |
 
@@ -19,13 +19,13 @@ Personal-use, hosted PWA. Design: [docs/HLD.md](docs/HLD.md). Decisions: [docs/a
 
 ```bash
 # API (http://localhost:8000)
-cd services/api && uv sync && AUTH_DISABLED=true uv run uvicorn cer10_api.main:get_app --factory --reload
+cd services/motif-api && uv sync && AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload
 
 # Web (http://localhost:5173, proxies /api and /auth to the API)
-pnpm install && pnpm --filter @cer10ai/web dev
+pnpm install && pnpm --filter @cer10ai/motif-web dev
 ```
 
-Checks: `uv run pytest && uv run ruff check . && uv run pyright` in `services/api/`; `pnpm lint && pnpm test && pnpm build` at the root. CI runs the same.
+Checks: `uv run pytest && uv run ruff check . && uv run pyright` in `services/motif-api/`; `pnpm lint && pnpm test && pnpm build` at the root. CI runs the same.
 
 ## Deploy
 

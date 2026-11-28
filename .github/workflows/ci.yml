@@ -13,24 +13,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  api:
+  motif-api:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: services/api
+        working-directory: services/motif-api
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          cache-dependency-glob: services/api/uv.lock
+          cache-dependency-glob: services/motif-api/uv.lock
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright
       - run: uv run pytest
 
-  web:
+  motif-web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,10 +46,10 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
-    needs: [api, web]
+    needs: [motif-api, motif-web]
     strategy:
       matrix:
-        image: [api, web]
+        image: [motif-api, motif-web]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

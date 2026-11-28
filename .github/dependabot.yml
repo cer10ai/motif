@@ -8,7 +8,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: uv
-    directory: /services/api
+    directory: /services/motif-api
     schedule:
       interval: weekly
     groups:

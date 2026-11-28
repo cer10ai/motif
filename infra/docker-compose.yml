@@ -1,6 +1,8 @@
+name: cer10ai
+
 services:
-  api:
-    image: ${IMAGE_PREFIX}-api:${TAG:-latest}
+  motif-api:
+    image: ${IMAGE_PREFIX}-motif-api:${TAG:-latest}
     restart: unless-stopped
     env_file: ${ENV_FILE:-.env}
     read_only: true
@@ -17,11 +19,11 @@ services:
       retries: 3
       start_period: 10s
 
-  proxy:
-    image: ${IMAGE_PREFIX}-web:${TAG:-latest}
+  motif-proxy:
+    image: ${IMAGE_PREFIX}-motif-web:${TAG:-latest}
     restart: unless-stopped
     depends_on:
-      api:
+      motif-api:
         condition: service_healthy
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}

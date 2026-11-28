@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from cer10_api.auth import build_oauth, router
-from cer10_api.settings import Settings, get_settings
+from cer10ai_motif_api.auth import build_oauth, router
+from cer10ai_motif_api.settings import Settings, get_settings
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,5 +28,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 def get_app() -> FastAPI:
-    """Factory entrypoint: `uvicorn cer10_api.main:get_app --factory`."""
+    """Factory entrypoint: `uvicorn cer10ai_motif_api.main:get_app --factory`."""
     return create_app()
