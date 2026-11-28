@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 ## Project
 
-**Motif** (product of the cer10 org; repo `cer10ai`, domains `cer10.ai` / `cer10.dev`) is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
+**Motif** (product of the cer10 org; GitHub repo `cer10ai/motif`, domains `cer10.ai` / `cer10.dev`) is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
 
 **Status:** Milestone 0 (foundation) is scaffolded: monorepo, CI, Docker Compose, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo.
 
@@ -35,9 +35,9 @@ Apply these to every new package, service, folder, image and doc. Full detail in
 1. **Organization:** `cer10`. **Product:** Motif (`motif`).
 2. **Domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, libraries, coding utilities and DX (`cer10.dev`).
 3. **npm packages:** `@cer10ai/<product>-<area>`, e.g. `@cer10ai/motif-web`.
-4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`. Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/<owner>/cer10ai-motif-api`.
+4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`. Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/cer10ai/cer10ai-motif-api`.
 5. **Folders:** top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Apps, services and packages directly below them are prefixed with the product: `apps/motif-web/`, `services/motif-api/`. Product-specific files in shared folders are prefixed too (`infra/motif-api.Dockerfile`).
-6. **Compose services:** `motif-api`, `motif-proxy` (project `cer10ai`). Server deploy dir: `/home/deploy/motif`. Repo: `cer10ai`.
+6. **Compose services:** `motif-api`, `motif-proxy` (project `cer10ai`). Server deploy dir: `/home/deploy/motif`. Repo: GitHub org `cer10ai`, repository `motif`.
 7. **User-facing text** (page title, PWA name, cookies) uses only the product name: Motif / `motif_session`.
 
 ## Planned layout

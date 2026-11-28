@@ -59,7 +59,7 @@ ALLOWED_EMAILS=you@gmail.com
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-The *Deploy* workflow builds and publishes `ghcr.io/<owner>/cer10ai-motif-api` and `-motif-web`, copies `infra/docker-compose.yml` to the server, then runs `docker compose pull && up -d`. Caddy requests the TLS certificate on first start (DNS must resolve and ports 80/443 must be open).
+The *Deploy* workflow builds and publishes `ghcr.io/cer10ai/cer10ai-motif-api` and `-motif-web`, copies `infra/docker-compose.yml` to the server, then runs `docker compose pull && up -d`. Caddy requests the TLS certificate on first start (DNS must resolve and ports 80/443 must be open).
 
 ## 6. Verify (M0 acceptance)
 
@@ -73,7 +73,7 @@ The *Deploy* workflow builds and publishes `ghcr.io/<owner>/cer10ai-motif-api` a
 On the server, from the app directory:
 
 ```bash
-export IMAGE_PREFIX=ghcr.io/<owner>/cer10ai TAG=<previous-tag>
+export IMAGE_PREFIX=ghcr.io/cer10ai/cer10ai TAG=<previous-tag>
 docker compose pull && docker compose up -d
 ```
 

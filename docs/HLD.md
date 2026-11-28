@@ -1,6 +1,6 @@
 # Motif – High Level Design (HLD)
 
-> **Naming:** the product is **Motif**; `cer10` is the organization (repo `cer10ai`, domains `cer10.ai` and `cer10.dev`). Identifiers follow the [naming conventions](#naming-conventions) in section 5.
+> **Naming:** the product is **Motif**; `cer10` is the organization (GitHub repo `cer10ai/motif`, domains `cer10.ai` and `cer10.dev`). Identifiers follow the [naming conventions](#naming-conventions) in section 5.
 
 A hosted web application (installable on a phone as a PWA) that combines AI with Digital Audio Workstations (DAW) for music creation, analysis, and experimentation. It is built for **personal use**, grown incrementally with AI assistance, and designed so multi-user support is a small step rather than a rewrite.
 
@@ -307,7 +307,7 @@ The stack has two layers: a **reasoning LLM** (analysis, categorization, tool-ca
 ### Monorepo layout
 
 ```text
-cer10ai/
+motif/            # GitHub: cer10ai/motif
 ├── apps/
 │   ├── motif-web/        # React + TS PWA            (@cer10ai/motif-web)
 │   └── motif-companion/  # Tauri desktop companion (later)
@@ -331,7 +331,7 @@ Tooling: pnpm workspaces for TypeScript, `uv` for Python, and an OpenAPI-generat
 4. **Services (deployables, container images, Python distributions):** `<org>-<product>-<area>`, org `cer10ai`. Examples: `cer10ai-motif-api`, `cer10ai-motif-services`. Python import packages use underscores (`cer10ai_motif_api`). Container images are published as `ghcr.io/<owner>/cer10ai-<product>-<area>`.
 5. **Workspace folders:** top-level folders carry no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Application, service and package folders directly below them are prefixed with the product name (`apps/motif-web/`, `services/motif-api/`) so several products can share the repo, or one can be lifted into its own repo. Shared, product-agnostic folders (`infra/`, `docs/`, `fixtures/`) stay unprefixed; product-specific files inside them are prefixed (`infra/motif-api.Dockerfile`).
 6. **Compose services:** `<product>-<area>` (`motif-api`, `motif-proxy`); the Compose project is the org (`cer10ai`), so containers are named `cer10ai-motif-api-1`.
-7. **Repository and environments:** repo `cer10ai`; server deploy directory `/home/deploy/motif`.
+7. **Repository and environments:** GitHub org `cer10ai`, repository `motif` (`https://github.com/cer10ai/motif`); server deploy directory `/home/deploy/motif`. Image names use the org prefix `cer10ai-`, not the repository name.
 8. **User-facing name:** the product name only (**Motif**), never the org identifiers (page title, PWA name, session cookie `motif_session`).
 
 ### CI/CD (free GitHub Actions)
