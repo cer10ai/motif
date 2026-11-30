@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps-dev)"
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
@@ -14,6 +17,9 @@ updates:
     directory: /services/motif-api
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps-dev)"
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -21,7 +27,11 @@ updates:
     directories: [/infra]
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(infra)"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "ci"

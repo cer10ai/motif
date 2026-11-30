@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "7a82b18882b047dfedac1a1418398c431c8d364f",
+  "separate-pull-requests": true,
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "bump-minor-pre-major": true,
+  "packages": {
+    "apps/motif-web": { "release-type": "node", "component": "motif-web" },
+    "apps/site": { "release-type": "node", "component": "site" },
+    "packages/spectrum": { "release-type": "node", "component": "spectrum" },
+    "services/motif-api": {
+      "release-type": "python",
+      "component": "motif-api",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name=='cer10ai-motif-api')].version"
+        }
+      ]
+    }
+  }
+}

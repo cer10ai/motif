@@ -1,8 +1,13 @@
 name: cer10ai
 
+# Image versions come from per-service variables (MOTIF_API_TAG, MOTIF_WEB_TAG, SITE_TAG). In
+# prod they live in versions.env next to this file; the deploy workflow updates only the
+# services it releases:
+#   docker compose --env-file .env --env-file versions.env up -d --wait
+
 services:
   motif-api:
-    image: ${IMAGE_PREFIX}-motif-api:${TAG:-latest}
+    image: ${IMAGE_PREFIX}-motif-api:${MOTIF_API_TAG:?set MOTIF_API_TAG}
     restart: unless-stopped
     env_file: ${ENV_FILE:-.env}
     read_only: true
@@ -19,19 +24,49 @@ services:
       retries: 3
       start_period: 10s
 
-  motif-proxy:
-    image: ${IMAGE_PREFIX}-motif-web:${TAG:-latest}
+  motif-web:
+    image: ${IMAGE_PREFIX}-motif-web:${MOTIF_WEB_TAG:?set MOTIF_WEB_TAG}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  site:
+    image: ${IMAGE_PREFIX}-site:${SITE_TAG:?set SITE_TAG}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  proxy:
+    image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
       motif-api:
         condition: service_healthy
+      motif-web:
+        condition: service_healthy
+      site:
+        condition: service_healthy
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      SITE_HOST: ${SITE_HOST:-http://localhost}
+      MOTIF_HOST: ${MOTIF_HOST:-http://motif.localhost}
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
       - "${HTTPS_PORT:-443}:443/udp"
     volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     cap_drop: [ALL]

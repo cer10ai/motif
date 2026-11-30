@@ -1,10 +1,11 @@
-# Copilot instructions for Motif (cer10 org)
+# Copilot instructions for Studio (cer10ai org)
 
 Full guidance is in [AGENTS.md](../AGENTS.md); the architecture is in [docs/HLD.md](../docs/HLD.md). Read them before non-trivial changes. This file lists the rules that matter most.
 
 ## Context
 
-- Personal-use, hosted PWA (phone + desktop) that combines AI with Ableton Live: record, transcribe to MIDI/sheet music/audio, export, import into the DAW.
+- `studio` is the cer10ai monorepo. First product: **Motif** at `motif.cer10.ai`. Also present: `apps/site` (cer10.ai landing page) and `packages/spectrum` (`@cer10ai/spectrum`, UX design system and brand assets), both minimal scaffolds. Do not create further packages, apps or services until asked.
+- Motif: personal-use, hosted PWA (phone + desktop) that combines AI with Ableton Live: record, transcribe to MIDI/sheet music/audio, export, import into the DAW.
 - Stack: React + TypeScript PWA; Python FastAPI API and workers; Postgres-backed queue; S3-compatible object storage; hosted LLM plus self-hosted audio models; Docker Compose on one VPS.
 - The repo is in the design phase. Do not assume folders, scripts or commands exist; check first.
 
@@ -17,6 +18,7 @@ Full guidance is in [AGENTS.md](../AGENTS.md); the architecture is in [docs/HLD.
 - Use dedicated audio models (pYIN/CREPE, Basic Pitch, Demucs, Essentia) for audio work; use the LLM for reasoning and orchestration only.
 - Log per-job cost and respect the monthly spend limit (target $25, ceiling $50).
 - Keep changes small, typed and tested. Python: type hints, `ruff`, `pytest`. TypeScript: `strict`, ESLint, Vitest.
+- Use Conventional Commits with the component as scope (`feat(motif-api): ...`); releases are per component (`<component>-v<semver>`), and only deployables ship, libraries ship through their dependents.
 - Read configuration and secrets from environment variables.
 
 ## Never
@@ -29,7 +31,7 @@ Full guidance is in [AGENTS.md](../AGENTS.md); the architecture is in [docs/HLD.
 
 ## Ask first
 
-Changing the stack, a provider, a public API or the data model; adding a heavy dependency or a new Compose service; anything that raises monthly cost.
+Changing the stack, a provider, a public API or the data model; adding a package, app or service (including `site` and `spectrum`), a heavy dependency or a new Compose service; anything that raises monthly cost.
 
 ## Docs
 

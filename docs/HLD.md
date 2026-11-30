@@ -1,6 +1,6 @@
 # Motif – High Level Design (HLD)
 
-> **Naming:** the product is **Motif**; `cer10` is the organization (GitHub repo `cer10ai/motif`, domains `cer10.ai` and `cer10.dev`). Identifiers follow the [naming conventions](#naming-conventions) in section 5.
+> **Naming:** the product is **Motif**, deployed to `motif.cer10.ai`; `cer10` is the organization. The code lives in the **studio** monorepo (GitHub `cer10ai/studio`), which will hold all cer10 products, the `cer10.ai` landing site and the shared `spectrum` design system. This HLD describes Motif; repository-wide topics (monorepo, caching, releases, deployment) are in [section 5](#5-repository-cicd--development-workflow). Identifiers follow the [naming conventions](#naming-conventions).
 
 A hosted web application (installable on a phone as a PWA) that combines AI with Digital Audio Workstations (DAW) for music creation, analysis, and experimentation. It is built for **personal use**, grown incrementally with AI assistance, and designed so multi-user support is a small step rather than a rewrite.
 
@@ -50,7 +50,7 @@ flowchart LR
     end
 
     subgraph Host["Single VPS - Docker Compose"]
-        PROXY[Reverse proxy + TLS]
+        PROXY["Shared reverse proxy + TLS<br/>(motif.cer10.ai, cer10.ai)"]
         API[API + Auth]
         ORCH[AI Orchestrator]
         W[Audio/ML Workers]
@@ -306,47 +306,177 @@ The stack has two layers: a **reasoning LLM** (analysis, categorization, tool-ca
 
 ### Monorepo layout
 
+`studio` is the monorepo for the `cer10ai` organization. The first product is **Motif** (`motif.cer10.ai`). Items marked *(planned)* do not exist yet; create them only when their milestone needs them.
+
 ```text
-motif/            # GitHub: cer10ai/motif
+studio/                       # GitHub: cer10ai/studio
 ├── apps/
-│   ├── motif-web/        # React + TS PWA            (@cer10ai/motif-web)
-│   └── motif-companion/  # Tauri desktop companion (later)
+│   ├── motif-web/            # Motif React + TS PWA          (@cer10ai/motif-web)         → motif.cer10.ai
+│   ├── motif-companion/      # Motif Tauri desktop companion (planned, later)
+│   └── site/                 # cer10.ai landing page         (@cer10ai/site)              → cer10.ai
 ├── services/
-│   ├── motif-api/        # FastAPI                   (cer10ai-motif-api)
-│   └── motif-workers/    # audio/ML job handlers (one module per tool)
+│   ├── motif-api/            # FastAPI                       (cer10ai-motif-api)
+│   └── motif-workers/        # audio/ML job handlers, one module per tool (planned)
 ├── packages/
-│   └── motif-shared/     # API types / OpenAPI client, job schemas (@cer10ai/motif-shared)
-├── infra/                # docker-compose, Caddyfile, Dockerfiles, deploy scripts
-├── fixtures/             # small self-made / CC0 audio, MIDI, score samples
-└── docs/                 # HLD, ADRs (docs/adr/), runbooks
+│   ├── spectrum/             # UX design system + brand assets (@cer10ai/spectrum)
+│   └── motif-shared/         # OpenAPI-generated client, job schemas (@cer10ai/motif-shared) (planned)
+├── infra/                    # docker-compose, Caddyfile, Dockerfiles, deploy script
+├── scripts/ci/               # CI helpers (deploy planning) with node:test tests
+├── fixtures/                 # small self-made / CC0 audio, MIDI, score samples
+├── nx.json                   # task graph, caching, affected
+├── release-please-config.json, .release-please-manifest.json
+└── docs/                     # HLD, ADRs (docs/adr/), runbooks
 ```
 
-Tooling: pnpm workspaces for TypeScript, `uv` for Python, and an OpenAPI-generated client so frontend and backend types stay in sync.
+**Products, sites and shared code**
+
+| Unit | Kind | Hostname | Notes |
+|------|------|----------|-------|
+| `motif` (`motif-web` + `motif-api` + `motif-workers`) | Product | `motif.cer10.ai` | The first product; the rest of this HLD |
+| `site` | App (React) | `cer10.ai` | Organization landing page: icon, navigation, hero banner, and a list of products and services (Motif links to `motif.cer10.ai`). Scaffolded: `apps/site` |
+| `spectrum` | Library | none (not deployed) | The frontend design system and cer10.ai brand assets. Scaffolded: `packages/spectrum` (CSS tokens, `Button`, `Logo`, icon SVG), consumed as source by `site` and `motif-web` |
+
+```mermaid
+flowchart LR
+    subgraph Libraries
+        SPEC["spectrum<br/>design system + brand assets"]
+        SHARED["motif-shared<br/>OpenAPI client, job schemas"]
+    end
+    subgraph Apps
+        SITE["site<br/>cer10.ai"]
+        WEB["motif-web<br/>motif.cer10.ai"]
+    end
+    subgraph Services
+        API["motif-api"]
+        WRK["motif-workers"]
+    end
+    SPEC --> SITE
+    SPEC --> WEB
+    SHARED --> WEB
+    API -. "OpenAPI spec generates" .-> SHARED
+    API --> WRK
+    SITE -. "links to" .-> WEB
+```
+
+Solid arrows are build-time dependencies; a change to the source of an arrow affects everything it points to. The dashed OpenAPI edge (not yet implemented, because `motif-shared` does not exist) will cross the Python/TypeScript boundary and be declared explicitly in the build graph (see [Build caching](#build-caching-and-affected-only-builds)). `infra/` is also an Nx project that every deployable depends on, so a change to a Dockerfile, the Caddyfile or Compose rebuilds all deployables.
+
+Tooling: pnpm workspaces for TypeScript, `uv` for Python, Nx for the task graph and caching, Release Please for versioning, and (once `motif-shared` exists) an OpenAPI-generated client so frontend and backend types stay in sync.
 
 ### Naming conventions
 
-1. **Organization:** `cer10`.
-2. **Top-level domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`).
-3. **npm packages:** `@<org-scope>/<product>-<area>`, scope `@cer10ai`, product `motif`, area `web`, `ui`, `api`, etc. Example: `@cer10ai/motif-web`.
-4. **Services (deployables, container images, Python distributions):** `<org>-<product>-<area>`, org `cer10ai`. Examples: `cer10ai-motif-api`, `cer10ai-motif-services`. Python import packages use underscores (`cer10ai_motif_api`). Container images are published as `ghcr.io/<owner>/cer10ai-<product>-<area>`.
-5. **Workspace folders:** top-level folders carry no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Application, service and package folders directly below them are prefixed with the product name (`apps/motif-web/`, `services/motif-api/`) so several products can share the repo, or one can be lifted into its own repo. Shared, product-agnostic folders (`infra/`, `docs/`, `fixtures/`) stay unprefixed; product-specific files inside them are prefixed (`infra/motif-api.Dockerfile`).
-6. **Compose services:** `<product>-<area>` (`motif-api`, `motif-proxy`); the Compose project is the org (`cer10ai`), so containers are named `cer10ai-motif-api-1`.
-7. **Repository and environments:** GitHub org `cer10ai`, repository `motif` (`https://github.com/cer10ai/motif`); server deploy directory `/home/deploy/motif`. Image names use the org prefix `cer10ai-`, not the repository name.
-8. **User-facing name:** the product name only (**Motif**), never the org identifiers (page title, PWA name, session cookie `motif_session`).
+1. **Organization:** `cer10`. **Monorepo:** `studio`. **Products:** Motif (`motif`) first; others later.
+2. **Top-level domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`). Each product is served from a subdomain of the org domain (`motif.cer10.ai`); the bare domain (`cer10.ai`) is the organization landing page.
+3. **npm packages:** `@<org-scope>/<product>-<area>` for product code, scope `@cer10ai`, product `motif`, area `web`, `api`, `shared`, etc. Example: `@cer10ai/motif-web`. Org-level (product-agnostic) packages and apps drop the product segment: `@cer10ai/spectrum`, `@cer10ai/site`.
+4. **Services (deployables, container images, Python distributions):** `<org>-<product>-<area>`, org `cer10ai`. Examples: `cer10ai-motif-api`, `cer10ai-motif-workers`. Org-level deployables are `cer10ai-<name>` (`cer10ai-site`). Python import packages use underscores (`cer10ai_motif_api`). Container images are published as `ghcr.io/<owner>/cer10ai-<name>`.
+5. **Workspace folders:** top-level folders carry no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Product-specific apps, services and packages directly below them are prefixed with the product name (`apps/motif-web/`, `services/motif-api/`) so several products can share the repo, or one can be lifted into its own repo. Org-level units are unprefixed (`apps/site/`, `packages/spectrum/`). Shared, product-agnostic folders (`infra/`, `docs/`, `fixtures/`) stay unprefixed; product-specific files inside them are prefixed (`infra/motif-api.Dockerfile`).
+6. **Compose services:** `<product>-<area>` for product services (`motif-api`) and `<name>` for org-level ones (`site`, `proxy`); the Compose project is the org (`cer10ai`), so containers are named `cer10ai-motif-api-1`.
+7. **Repository and environments:** GitHub org `cer10ai`, repository `studio` (`https://github.com/cer10ai/studio`); server deploy directory `/home/deploy/studio`. Image names use the org prefix `cer10ai-`, not the repository name.
+8. **User-facing name:** the product name only (**Motif**), never the org identifiers (page title, PWA name, session cookie `motif_session`). The landing page may show the organization name and brand.
+9. **Git tags:** `<component>-v<semver>` per released component (`motif-api-v0.2.0`, `spectrum-v0.3.0`); see [Versioning and releases](#versioning-and-releases).
+
+### Branching and environments
+
+| Branch | Purpose | Deploys |
+|--------|---------|---------|
+| `feature/*` → PR | Small vertical slices, squash-merged into `develop` with a Conventional Commit title | none |
+| `develop` | Integration branch; always green | none (publishes `sha-<git>` images only; there is no staging environment, to stay within budget) |
+| `main` | Release branch; production state | production VPS, per released component |
+
+`develop` is merged into `main` with a **merge commit** (not a squash) so the Conventional Commits from `develop` stay visible to the release tooling. Production is the only deployed environment; the local Compose profile covers everything else.
+
+Repository settings that complete the workflow (GitHub *Settings → Branches*): protect `develop` and `main`, require the `ci-gate` and `conventional-title` status checks, allow squash merging on `develop` PRs and merge commits on `main`, and store a `RELEASE_PLEASE_TOKEN` secret (fine-grained PAT or GitHub App) so release PRs trigger CI, since PRs opened with `GITHUB_TOKEN` do not.
 
 ### CI/CD (free GitHub Actions)
 
 ```mermaid
-flowchart LR
-    PR[Pull request] --> CI["CI: lint, type-check, unit + integration tests"]
-    CI --> SCAN["Dependabot, CodeQL, secret scanning"]
-    TAG[Tag / merge to main] --> BUILD[Build container images]
-    BUILD --> GHCR[(GitHub Container Registry)]
-    GHCR --> DEPLOY[Deploy over SSH: compose pull + up]
+flowchart TD
+    PR["Pull request to develop or main"] --> PLAN1["Plan: nx affected vs merge base"]
+    PLAN1 --> CHK1["Lint, type-check, test, build (affected only)"]
+    CHK1 --> IMG1["Docker build, no push (affected deployables)"]
+    IMG1 --> GATE["ci-gate: single required check"]
+    PR --> SCAN["Dependabot, CodeQL, secret scanning"]
+
+    DEV["Merge to develop"] --> PLAN2["Plan: nx affected vs last green develop SHA"]
+    PLAN2 --> CHK2["Same checks (affected only)"]
+    CHK2 --> IMG2["Push ghcr.io/cer10ai/cer10ai-name:sha-git"]
+
+    MAIN["Merge to main"] --> RP["Release Please: open or update release PR per component"]
+    RP -->|"release PR merged"| TAGS["Tags + GitHub Releases: component-vX.Y.Z"]
+    TAGS --> DEPLOYSET["Deploy set = released deployables + Nx dependents of released libraries"]
+    MANUAL["Manual run: all"] --> DEPLOYSET
+    DEPLOYSET --> BUILD["Build + push images :version and :sha-git"]
+    BUILD --> MANIFEST["deploy.sh: update only changed entries in versions.env"]
+    MANIFEST --> UP["compose pull + up -d --wait: backends, web apps, proxy"]
+    UP --> OK{"Healthy?"}
+    OK -- "no" --> ROLL["Restore versions.env.prev, up -d"]
 ```
 
 - Runners have no GPU and limited time, so CI tests use short fixtures and mock the LLM and external APIs.
 - The repository is public: never commit secrets or copyrighted media; fixtures must be self-made or CC0.
+- The `production` environment (manual approval) guards the deploy job; deploys are serialized with a `concurrency` group.
+- Workflows: [ci.yml](../.github/workflows/ci.yml) (checks and images), [release.yml](../.github/workflows/release.yml) (Release Please, publish, deploy), [pr-title.yml](../.github/workflows/pr-title.yml) (Conventional Commit titles), [codeql.yml](../.github/workflows/codeql.yml).
+
+### Build caching and affected-only builds
+
+**Implemented with [Nx](https://nx.dev).** It is polyglot: JavaScript projects expose their `package.json` scripts as targets (`lint`, `typecheck`, `test`, `build`), and the Python project (`services/motif-api/project.json`) wraps `uv run ruff|pyright|pytest`. Project names and tags live in `package.json` under `nx` (`deployable` marks what ships as an image). Run everything with `pnpm run check`, or only what changed with `pnpm run affected`.
+
+- **Project graph.** JavaScript dependencies are inferred from `workspace:*` references (`site` and `motif-web` depend on `spectrum`). `infra/` is a project that every deployable depends on. Future cross-language edges (the OpenAPI contract from `motif-api` to `motif-shared`) are declared as `implicitDependencies`.
+- **Affected.** `nx affected -t lint typecheck test build` runs only the changed projects plus everything that depends on them, so a `spectrum` change rebuilds and retests `site` and `motif-web`, while a `motif-api` change does not touch `site`. Documentation-only changes affect nothing.
+- **Computation cache.** Task results are cached by a hash of inputs (the project's files, its dependencies' files, `nx.json`). Locally this is `.nx/cache` (git-ignored); in CI it is restored with `actions/cache` (free). A remote cache (Nx Cloud free tier or a self-hosted bucket) can replace it if CI time grows. Nx Cloud stays disabled (`neverConnectToCloud`).
+- **Contract drift.** Once `motif-shared` exists, CI will regenerate the OpenAPI client and fail if it is stale.
+- **Gate.** Path-skipped or empty-matrix jobs would block merges when marked required, so one aggregate `ci-gate` job is the only required status check.
+
+| Event | Compared against | Runs |
+|-------|------------------|------|
+| Pull request | Merge base with the target branch (`nrwl/nx-set-shas`, `fetch-depth: 0`) | Affected lint, type-check, test, build; Docker build without push for affected deployables |
+| Merge to `develop` | Last successful `develop` run | Same affected checks, then push `sha-<git>` images |
+| Merge to `main` | Last successful `main` run | Same affected checks; the Release workflow then runs Release Please and the deploy set (see [Deployment](#deployment-from-main)) |
+| Nightly / manual | Nothing (everything) | Full run with the cache bypassed (`--skip-nx-cache`), so a poisoned cache cannot hide failures |
+
+Other caches stay in place: the uv cache (keyed on each `uv.lock`), the pnpm store (keyed on `pnpm-lock.yaml`), Docker BuildKit layers (`type=gha`, one scope per image) and BuildKit cache mounts for `uv` and `pnpm` in the Dockerfiles. GitHub caches are scoped by branch: a PR restores from its base branch and the default branch, and the 10 GB per-repository limit evicts the least recently used entries.
+
+Alternatives considered: **Turborepo** (simpler, but models only the JavaScript graph, so Python would need `paths-filter` on the side) and plain **`dorny/paths-filter`** (no graph, so a `spectrum` change would not select its dependents). See [ADR-009](adr/009-affected-builds-and-caching.md).
+
+### Versioning and releases
+
+**Recommendation: independent semantic versions per component, driven by Conventional Commits and [Release Please](https://github.com/googleapis/release-please) in manifest mode.** Release Please is GitHub-native and free, and handles Node (`package.json`), Python (`pyproject.toml`) and generic components in one repository.
+
+- **Components** are the deployables and libraries: `motif-web`, `motif-api`, `site`, `spectrum` today, later `motif-workers` and `motif-shared`. Each has its own version, `CHANGELOG.md` and tag (`motif-api-v0.2.0`). `release-please-config.json` and `.release-please-manifest.json` at the repo root list them; `bootstrap-sha` keeps the pre-monorepo history out of the first changelogs. Adding a component means adding it to both files.
+- **Commits** follow Conventional Commits with the component as scope (`feat(motif-api): ...`, `fix(spectrum): ...`). `feat` bumps minor, `fix` patch, `!` or `BREAKING CHANGE:` bumps minor while in `0.x` (`bump-minor-pre-major`) and major afterwards. The [PR title check](../.github/workflows/pr-title.yml) enforces the format and the allowed scopes. Dependabot uses `fix(deps)` for runtime dependencies so they release, and `chore(deps-dev)` for development ones so they do not.
+- **Release PRs.** Release Please keeps one open release PR per component on `main` with the version bump and changelog (for Python it also updates `uv.lock`). Merging it creates the tag and GitHub Release.
+- **Dependents.** Release Please is path-based and does not follow the dependency graph. The deploy step asks Nx for the deployables that depend on each released component (`nx show projects --affected --files=<component>/CHANGELOG.md --projects tag:deployable`). A dependent that was not released itself is rebuilt and tagged `<version>-<short sha>` (for example `0.1.0-3fa9c12` after a `spectrum` release). Python-to-TypeScript changes will flow through the committed OpenAPI client once `motif-shared` exists.
+- **Known gap.** Changes only under `infra/` (Dockerfiles, Caddyfile, Compose) belong to no component, so they do not trigger a release. Deploy them by running the Release workflow manually with `all`.
+- **Artifacts.** Container images are tagged `:<version>` and `:sha-<git>`; deployments always pin a version and never use `:latest`. `spectrum` stays private, consumed through the workspace; publishing `@cer10ai/spectrum` to GitHub Packages is a later option if a consumer outside the monorepo appears.
+
+Alternatives considered: **Changesets** (JavaScript only; Python would need a parallel process), **semantic-release** (assumes one package per repo), and a **single repo-wide version** (the original `v*` tag; every change releases everything and versions carry no meaning per component). See [ADR-010](adr/010-versioning-and-releases.md).
+
+### Deployment from `main`
+
+Only **deployables** (`site`, `motif-web`, `motif-api`, later `motif-workers`) become container images and are deployed. **Libraries** (`spectrum`, later `motif-shared`) never deploy by themselves; they are bundled at build time, so a library release deploys through its dependents.
+
+1. **Detect.** After a release PR merges, Release Please reports the released components (`paths_released`) and tags. A manual run with `all` selects every deployable.
+2. **Select.** [`scripts/ci/deploy-plan.mjs`](../scripts/ci/deploy-plan.mjs) builds the deploy set: the released deployables plus the Nx dependents of any released library. A matrix job runs one build per deployable in the set.
+3. **Build and publish.** Each image is built from the release commit with the lockfiles pinned (`--frozen`) and pushed to `ghcr.io/cer10ai/cer10ai-<name>:<version>` and `:sha-<git>`.
+4. **Pin versions per service.** Compose uses one variable per service (`MOTIF_API_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) instead of a single `TAG`, and fails if one is missing. The server keeps them in `/home/deploy/studio/versions.env`; [`infra/deploy.sh`](../infra/deploy.sh) updates only the entries for services in the deploy set and saves the previous file as `versions.env.prev`. Services outside the set keep their running version.
+5. **Roll out.** Over SSH: `docker compose pull <changed>`, then `up -d --wait` for the backends (`*-api`, `*-workers`), then the web apps, then the `proxy`, followed by a Caddy config reload. API changes must stay backward compatible with the previous web build (expand, then contract), because web and API can deploy at different times.
+6. **Verify and roll back.** `--wait` gates on the container healthchecks. On any failure the script restores `versions.env.prev` and re-runs `up -d`; manual rollback is the same two steps (see the [runbook](runbooks/deploy.md)).
+7. **Dependencies.** Python dependencies install from `uv.lock` and JavaScript from `pnpm-lock.yaml`, both frozen, so an image's dependency set is fully determined by its release commit. Dependabot PRs go through the same affected pipeline and release as `fix(deps)` commits.
+
+See [ADR-011](adr/011-deploy-pipeline-and-shared-proxy.md).
+
+### Hosting: two hostnames on one VPS
+
+`cer10.ai` and `motif.cer10.ai` share one server. A single **`proxy`** Caddy service (the stock `caddy:2-alpine` image with [`infra/Caddyfile`](../infra/Caddyfile) mounted) owns ports 80/443 and routes by hostname (`SITE_HOST`, `MOTIF_HOST`). `site` and `motif-web` are static-file images (Caddy with [`infra/static.Caddyfile`](../infra/static.Caddyfile)) on an unprivileged port behind the proxy; `motif-api` is reached at `/api` and `/auth` on the Motif hostname. Each site block keeps its own headers: the microphone permission and the strict CSP apply to `motif.cer10.ai` only, and the `motif_session` cookie stays host-only (no `Domain` attribute), so the landing site never sees it.
+
+```mermaid
+flowchart LR
+    U[Browser] -->|HTTPS| PX["proxy (Caddy)<br/>TLS for both hostnames"]
+    PX -->|"cer10.ai"| SITE["site<br/>static files"]
+    PX -->|"motif.cer10.ai"| WEB["motif-web<br/>static files"]
+    PX -->|"motif.cer10.ai /api, /auth"| API[motif-api]
+```
+
+Locally the same stack serves `http://localhost:8080` (site) and `http://motif.localhost:8080` (Motif). A free static host for `site` remains an alternative if running it on the VPS is not worth a service.
 
 ### Working with AI assistance
 
@@ -481,3 +611,7 @@ Initial records capture proposed decisions and outstanding validation:
 5. [ADR-005: AI providers and budget policy](adr/005-ai-providers-and-budget.md)
 6. [ADR-006: Input and output adapter interface](adr/006-input-output-adapters.md)
 7. [ADR-007: Ableton Live integration](adr/007-ableton-integration.md)
+8. [ADR-008: Studio monorepo, domains and naming](adr/008-studio-monorepo.md)
+9. [ADR-009: Affected-only builds and caching](adr/009-affected-builds-and-caching.md)
+10. [ADR-010: Versioning and releases](adr/010-versioning-and-releases.md)
+11. [ADR-011: Deploy pipeline and shared proxy](adr/011-deploy-pipeline-and-shared-proxy.md)

@@ -4,9 +4,13 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 ## Project
 
-**Motif** (product of the cer10 org; GitHub repo `cer10ai/motif`, domains `cer10.ai` / `cer10.dev`) is a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
+**Studio** is the monorepo (GitHub `cer10ai/studio`) for the `cer10ai` organization (domains `cer10.ai` / `cer10.dev`). It will hold several products, the `cer10.ai` landing site and a shared design system:
 
-**Status:** Milestone 0 (foundation) is scaffolded: monorepo, CI, Docker Compose, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo.
+- **Motif** (`motif`, deployed to `motif.cer10.ai`) is the first product: a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
+- **`site`**: React app for `cer10.ai`, the organization landing page (icon, navigation, hero banner, links to products and services such as `motif.cer10.ai`). Minimal scaffold.
+- **`spectrum`**: the UX design-system package (`@cer10ai/spectrum`) with brand assets, consumed by `site`, `motif-web` and future apps. Minimal scaffold (CSS tokens, `Button`, `Logo`).
+
+**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
 
 ## Source of truth
 
@@ -24,54 +28,75 @@ If code and HLD disagree, stop and ask, or update the HLD in the same change.
 | Backend | Python, FastAPI API, Python workers, Postgres-backed queue (e.g. Procrastinate) |
 | AI | Two-tier hosted LLMs (orchestration, audio understanding) plus self-hosted audio models: pYIN/CREPE, Basic Pitch, Demucs, librosa/Essentia, Audiveris/homr |
 | Storage | PostgreSQL (pgvector later), S3-compatible object storage (R2/B2; local filesystem or MinIO in dev) |
-| Hosting | One small VPS, Docker Compose, Caddy for HTTPS |
+| Hosting | One small VPS, Docker Compose, Caddy for HTTPS. `motif.cer10.ai` now; a shared `proxy` also serves `cer10.ai` once `site` exists |
 | Auth | OIDC-compatible identity provider, allowlisted to one user; provider selection open |
-| CI/CD | Free GitHub Actions on a public repo, images to GHCR |
+| CI/CD | Free GitHub Actions on a public repo, images to GHCR. Nx affected builds and caching, Release Please per-component versions, per-service deploys from `main` |
 
 ## Naming conventions
 
 Apply these to every new package, service, folder, image and doc. Full detail in [docs/HLD.md](docs/HLD.md#naming-conventions).
 
-1. **Organization:** `cer10`. **Product:** Motif (`motif`).
-2. **Domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, libraries, coding utilities and DX (`cer10.dev`).
-3. **npm packages:** `@cer10ai/<product>-<area>`, e.g. `@cer10ai/motif-web`.
-4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`. Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/cer10ai/cer10ai-motif-api`.
-5. **Folders:** top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Apps, services and packages directly below them are prefixed with the product: `apps/motif-web/`, `services/motif-api/`. Product-specific files in shared folders are prefixed too (`infra/motif-api.Dockerfile`).
-6. **Compose services:** `motif-api`, `motif-proxy` (project `cer10ai`). Server deploy dir: `/home/deploy/motif`. Repo: GitHub org `cer10ai`, repository `motif`.
+1. **Organization:** `cer10`. **Monorepo:** `studio`. **Products:** Motif (`motif`) first.
+2. **Domains:** `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, libraries, coding utilities and DX (`cer10.dev`). Products use subdomains (`motif.cer10.ai`); `cer10.ai` is the landing page.
+3. **npm packages:** `@cer10ai/<product>-<area>`, e.g. `@cer10ai/motif-web`. Org-level packages and apps drop the product: `@cer10ai/spectrum`, `@cer10ai/site`.
+4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`; org-level deployables are `cer10ai-<name>` (`cer10ai-site`). Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/cer10ai/cer10ai-motif-api`.
+5. **Folders:** top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Product-specific apps, services and packages are prefixed with the product: `apps/motif-web/`, `services/motif-api/`. Org-level units are unprefixed: `apps/site/`, `packages/spectrum/`. Product-specific files in shared folders are prefixed too (`infra/motif-api.Dockerfile`).
+6. **Compose services:** `motif-api`, `motif-web` for Motif (project `cer10ai`); org-level ones are unprefixed (`site`, `proxy`). Server deploy dir: `/home/deploy/studio`. Repo: GitHub org `cer10ai`, repository `studio`.
 7. **User-facing text** (page title, PWA name, cookies) uses only the product name: Motif / `motif_session`.
+8. **Commits and tags:** Conventional Commits with the component as scope (`feat(motif-api): ...`); tags are `<component>-v<semver>` (`motif-api-v0.2.0`).
 
-## Planned layout
+## Layout
 
-Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `services/motif-api/`, `infra/`, `docs/`.
+Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `apps/site/`, `services/motif-api/`, `packages/spectrum/`, `infra/`, `scripts/ci/`, `docs/`. Items marked *(planned)* must not be created until asked.
 
 ```text
-apps/motif-web/        React + TS PWA
-apps/motif-companion/  Tauri desktop companion (later)
-services/motif-api/    FastAPI
-services/motif-workers/ audio/ML tools, one module per tool
-packages/motif-shared/ OpenAPI-generated client, job schemas
-infra/                 docker-compose, Caddyfile, Dockerfiles, deploy scripts
-fixtures/              small self-made or CC0 audio/MIDI/score samples
-docs/                  HLD, ADRs, runbooks
+apps/motif-web/         Motif React + TS PWA              → motif.cer10.ai
+apps/motif-companion/   Motif Tauri desktop companion (planned, later)
+apps/site/              cer10.ai landing page             → cer10.ai
+services/motif-api/     FastAPI
+services/motif-workers/ audio/ML tools, one module per tool (planned)
+packages/spectrum/      UX design system + brand assets (consumed as source, not built)
+packages/motif-shared/  OpenAPI-generated client, job schemas (planned)
+infra/                  docker-compose, Caddyfile (proxy), static.Caddyfile (web apps), Dockerfiles, deploy.sh
+scripts/ci/             CI helpers (deploy-plan.mjs) with node:test tests
+fixtures/               small self-made or CC0 audio/MIDI/score samples (planned)
+docs/                   HLD, ADRs, runbooks
 ```
 
-Tooling: pnpm workspaces (TypeScript), `uv` (Python), OpenAPI-generated client so frontend and backend types stay in sync.
+Tooling: pnpm workspaces (TypeScript), `uv` (Python), Nx (task graph, affected builds, caching), Release Please (versions and releases), and (once `motif-shared` exists) an OpenAPI-generated client so frontend and backend types stay in sync.
+
+## Monorepo workflow (see HLD section 5)
+
+- **Branches:** feature PRs squash into `develop`; `develop` merges into `main` with a merge commit. Only `main` deploys, and only to production. `develop` publishes `sha-<git>` images and does not deploy. PR titles must be Conventional Commits (checked by CI).
+- **Affected only:** CI runs lint, type-check, test and build for changed projects and their dependents (`nx affected`); a single `ci-gate` job is the required check. A `spectrum` change rebuilds `site` and `motif-web`; `infra/` is a project every deployable depends on.
+- **Nx projects:** JS projects get targets from `package.json` scripts and are named/tagged under `nx` in `package.json` (`deployable` tag = ships as an image). The Python project uses `project.json`. A new component needs: Nx name/tags, an entry in `release-please-config.json` and `.release-please-manifest.json`, and (if deployable) `infra/<name>.Dockerfile`, a Compose service with a `<NAME>_TAG` variable, and a proxy route.
+- **Versions:** independent semver per component via Release Please; images are tagged `:<version>` and `:sha-<git>`, never deployed as `:latest`.
+- **Deploys:** only deployables (apps, services) ship. Libraries (`spectrum`, later `motif-shared`) ship through their dependents. Each service has its own version variable (`MOTIF_API_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) in `versions.env` on the server, managed by `infra/deploy.sh`; rollback restores the previous file. Infra-only changes deploy through a manual Release workflow run with `all`.
+- **Compatibility:** web and API deploy independently, so keep API changes backward compatible with the previous web build.
 
 ## Commands
 
-Python API (run in `services/motif-api/`):
+Run from the repo root (Nx runs JS and Python projects and caches results):
 
-- `uv sync` install, `uv run pytest` test, `uv run ruff check .` lint, `uv run ruff format .` format, `uv run pyright` type check
-- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
-
-Web (run from the repo root):
-
-- `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build` (all use `pnpm -r`)
-- Dev server: `pnpm --filter @cer10ai/motif-web dev` (proxies `/api` and `/auth` to `localhost:8000`)
+- `pnpm install`; `uv sync` in `services/motif-api/` for the Python environment
+- `pnpm run check` runs lint, type-check, test and build for every project; `pnpm run affected` only for what changed vs the base branch
+- Single targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; one project: `pnpm exec nx run motif-api:test` (names: `motif-web`, `motif-api`, `site`, `spectrum`)
+- `pnpm run test:ci-scripts` runs the CI helper tests
 - TypeScript is pinned to 6.x because typescript-eslint does not support 7.x yet; revisit when it does.
 
-Stack (from `infra/`): copy `.env.example` to `.env.local`, then
+Python API (run in `services/motif-api/`):
+
+- `uv run pytest` test, `uv run ruff check .` lint, `uv run ruff format .` format, `uv run pyright` type check
+- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
+
+Frontends (from the repo root):
+
+- Motif: `pnpm --filter @cer10ai/motif-web dev` (port 5173; proxies `/api` and `/auth` to `localhost:8000`)
+- Landing page: `pnpm --filter @cer10ai/site dev` (port 5174)
+
+Stack (from `infra/`): copy `.env.example` to `.env.local` (set `APP_ENV=local`, `BASE_URL=http://motif.localhost:8080`, `HTTP_PORT=8080`, `AUTH_DISABLED=true`), then
 `ENV_FILE=.env.local docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.local up --build`.
+Open `http://localhost:8080` (site) and `http://motif.localhost:8080` (Motif).
 Deploying: [docs/runbooks/deploy.md](docs/runbooks/deploy.md).
 
 Run the smallest relevant lint/test command after a change, and the full set before finishing a milestone.
@@ -130,7 +155,7 @@ Target about $25/month all-in; do not exceed $50 without a compelling reason. Fe
 
 **Ask first**
 - Changing a stack choice, provider, public API contract or data model.
-- Adding a large dependency, a new service to the Compose stack, or anything that raises monthly cost.
+- Adding a new package, app or service (including `site` and `spectrum`), a large dependency, a new service to the Compose stack, or anything that raises monthly cost.
 - Enabling any connector to a third-party content service.
 
 **Never**

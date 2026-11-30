@@ -1,8 +1,7 @@
 :root {
-  color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: #111827;
-  color: #f9fafb;
+  font-family: var(--spectrum-font-sans);
+  background: var(--spectrum-color-bg);
+  color: var(--spectrum-color-text);
 }
 
 body {
@@ -24,9 +23,9 @@ button,
   min-height: 44px;
   padding: 0.6rem 1.2rem;
   border: 0;
-  border-radius: 0.5rem;
-  background: #6366f1;
-  color: #fff;
+  border-radius: var(--spectrum-radius);
+  background: var(--spectrum-color-accent);
+  color: var(--spectrum-color-accent-contrast);
   font: inherit;
   text-decoration: none;
   cursor: pointer;

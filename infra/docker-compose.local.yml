@@ -5,7 +5,11 @@ services:
     build:
       context: ..
       dockerfile: infra/motif-api.Dockerfile
-  motif-proxy:
+  motif-web:
     build:
       context: ..
       dockerfile: infra/motif-web.Dockerfile
+  site:
+    build:
+      context: ..
+      dockerfile: infra/site.Dockerfile

@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - packages/*
+
+# nx's postinstall is optional (native binaries ship as dependencies).
+allowBuilds:
+  nx: false

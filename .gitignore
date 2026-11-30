@@ -8,10 +8,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+.nx/
 
 # Secrets and local config (only .env.example is committed)
 .env
 .env.*
 !.env.example
+versions.env*
 
 .DS_Store

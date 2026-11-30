@@ -1,0 +1,37 @@
+@import './tokens.css';
+
+.spectrum-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--spectrum-tap-target);
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: var(--spectrum-radius);
+  background: var(--spectrum-color-accent);
+  color: var(--spectrum-color-accent-contrast);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.spectrum-button[data-variant='secondary'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--spectrum-color-border);
+  color: var(--spectrum-color-text);
+}
+
+.spectrum-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spectrum-space-1);
+  color: var(--spectrum-color-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.spectrum-logo svg {
+  width: 2rem;
+  height: 2rem;
+}

@@ -1,0 +1,77 @@
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--spectrum-color-bg);
+  color: var(--spectrum-color-text);
+  font-family: var(--spectrum-font-sans);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+main,
+.site-header,
+.site-footer {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--spectrum-space-2);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-header nav {
+  display: flex;
+  gap: var(--spectrum-space-2);
+}
+
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spectrum-tap-target);
+  color: var(--spectrum-color-muted);
+  text-decoration: none;
+}
+
+.hero {
+  padding: var(--spectrum-space-4) 0;
+}
+
+.hero h1 {
+  max-width: 24ch;
+  margin: 0 0 var(--spectrum-space-2);
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.hero p {
+  max-width: 48ch;
+  margin: 0 0 var(--spectrum-space-3);
+  color: var(--spectrum-color-muted);
+}
+
+.cards {
+  display: grid;
+  gap: var(--spectrum-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--spectrum-space-3);
+  border: 1px solid var(--spectrum-color-border);
+  border-radius: var(--spectrum-radius);
+  background: var(--spectrum-color-surface);
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.muted,
+.site-footer {
+  color: var(--spectrum-color-muted);
+}

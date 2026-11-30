@@ -3,8 +3,15 @@
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "scripts": {
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
-    "build": "pnpm -r build"
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "build": "nx run-many -t build",
+    "check": "nx run-many -t lint typecheck test build",
+    "affected": "nx affected -t lint typecheck test build",
+    "test:ci-scripts": "node --test scripts/ci/*.test.mjs"
+  },
+  "devDependencies": {
+    "nx": "^24.1.0"
   }
 }

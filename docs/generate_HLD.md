@@ -73,17 +73,18 @@ This application is for personal use and is not intended to be sold or subscribe
 
 The application source code will be in a monorepo hosted on Github using the public open source CICD capabilities.
 
-1. CI/CD uses free GitHub Actions: lint, test, build container images, and tag-based deploy.
+1. CI/CD uses free GitHub Actions: lint, test, build container images, and deploy. Because the monorepo holds several products and stacks, CI runs only affected projects (Nx, with caching), versions are independent per component (Conventional Commits + Release Please), and merges to `main` deploy only the released deployables at pinned per-service versions. `develop` is the integration branch and does not deploy.
 2. Because the repository is public: no secrets or copyrighted media in the repo, secrets live in GitHub Actions/host environment variables, and test fixtures must be self-made or public domain/CC0.
 3. The application will be built incrementally by me with AI assistance. Prefer small vertical slices that are each usable end-to-end.
 4. The HLD must support AI-assisted development: a consistent monorepo layout, typed interfaces, a documented job/tool contract for workers, and architecture decision records (ADRs) for key choices.
 5. Include a lightweight testing strategy (small golden audio/MIDI/score fixtures, unit tests, integration tests per worker, mocked external services).
-6. Naming conventions (the HLD must include and follow these):
-   1. Primary organization name: `cer10`.
-   2. Top-level domains: `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`).
-   3. npm packages: scope `@cer10ai`, then product (`motif`), then area (`web`, `ui`, `api`, ...). Example: `@cer10ai/motif-web`.
-   4. Services (deployables, images, Python distributions): `cer10ai-<product>-<area>`. Example: `cer10ai-motif-api`.
-   5. Workspace folders: top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`). Apps and services directly below them are prefixed with the product name so multiple products can share the repo or be moved out easily. Examples: `apps/motif-web/`, `services/motif-api/`.
+6. Monorepo: the repository is `cer10ai/studio`, the monorepo for the `cer10ai` organization. The first product is `motif`, deployed to `motif.cer10.ai`. A React app (`apps/site`) will be the organization landing page at `cer10.ai` (icon, navigation, hero banner, links to products and services). A package `packages/spectrum` (`@cer10ai/spectrum`) will be the UX design system and hold brand assets. The HLD must cover build caching and affected-only builds on PRs, `develop` and `main`; version and release management; and how merges to `main` deploy the right apps, packages and services at the right versions.
+7. Naming conventions (the HLD must include and follow these):
+   1. Primary organization name: `cer10`. Monorepo: `studio`.
+   2. Top-level domains: `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`). Products use subdomains (`motif.cer10.ai`).
+   3. npm packages: scope `@cer10ai`, then product (`motif`), then area (`web`, `api`, ...). Example: `@cer10ai/motif-web`. Org-level packages drop the product: `@cer10ai/spectrum`, `@cer10ai/site`.
+   4. Services (deployables, images, Python distributions): `cer10ai-<product>-<area>`. Example: `cer10ai-motif-api`. Org-level deployables: `cer10ai-<name>`.
+   5. Workspace folders: top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Product-specific apps and services directly below them are prefixed with the product name so multiple products can share the repo or be moved out easily. Examples: `apps/motif-web/`, `services/motif-api/`. Org-level units are unprefixed: `apps/site/`, `packages/spectrum/`.
 
 ## Content & Legal Stance
 

@@ -1,15 +1,32 @@
-# SITE_ADDRESS is the public domain in prod (Caddy then obtains a TLS certificate
-# automatically) or ":80" for the plain-HTTP local profile.
-{$SITE_ADDRESS::80} {
+# Shared reverse proxy: routes by hostname, terminates TLS and sets per-site security headers.
+# SITE_HOST / MOTIF_HOST are the public hostnames in prod (Caddy then obtains certificates
+# automatically), or plain-HTTP names for the local profile.
+(common) {
 	encode zstd gzip
-
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# cer10.ai: organization landing page.
+{$SITE_HOST:http://localhost} {
+	import common
+	header {
+		Permissions-Policy "microphone=(), camera=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+	reverse_proxy site:8080
+}
+
+# motif.cer10.ai: Motif PWA and API. Only this site may use the microphone.
+{$MOTIF_HOST:http://motif.localhost} {
+	import common
+	header {
 		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
 		Content-Security-Policy "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-		-Server
 	}
 
 	@backend path /api/* /auth/*
@@ -18,15 +35,6 @@
 	}
 
 	handle {
-		root * /srv
-
-		# The app shell and service worker must never be served stale.
-		@shell path / /index.html /sw.js /manifest.webmanifest
-		header @shell Cache-Control "no-cache"
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=31536000, immutable"
-
-		try_files {path} /index.html
-		file_server
+		reverse_proxy motif-web:8080
 	}
 }

@@ -5,10 +5,14 @@ RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/motif-web/package.json apps/motif-web/
-RUN pnpm install --frozen-lockfile --filter @cer10ai/motif-web...
+COPY packages/spectrum/package.json packages/spectrum/
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --filter @cer10ai/motif-web...
+COPY packages/spectrum packages/spectrum
 COPY apps/motif-web apps/motif-web
 RUN pnpm --filter @cer10ai/motif-web build
 
 FROM caddy:2-alpine
-COPY infra/Caddyfile /etc/caddy/Caddyfile
+COPY infra/static.Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/apps/motif-web/dist /srv
+EXPOSE 8080

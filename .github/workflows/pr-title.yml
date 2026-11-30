@@ -1,0 +1,45 @@
+name: PR title
+
+# Squash-merged PR titles become the commits Release Please reads, so they must be Conventional
+# Commits with the component as scope, e.g. `feat(motif-api): add health detail`.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            revert
+          scopes: |
+            motif-web
+            motif-api
+            motif-workers
+            motif-shared
+            site
+            spectrum
+            infra
+            docs
+            ci
+            repo
+            deps
+            deps-dev
+            main
+          requireScope: false

@@ -3,15 +3,22 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "nx": {
+    "name": "motif-web",
+    "tags": ["deployable"],
+    "implicitDependencies": ["infra"]
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "typecheck": "tsc -b",
     "format": "prettier --write .",
     "test": "vitest run"
   },
   "dependencies": {
+    "@cer10ai/spectrum": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
