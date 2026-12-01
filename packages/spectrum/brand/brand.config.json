@@ -1,0 +1,38 @@
+{
+  "brand": "cer10.ai",
+  "identity": "Aperture Flow",
+  "version": "1.0.0",
+  "symbol": {
+    "strokeWidth": 4,
+    "waveAmplitude": 26,
+    "apertureOpening": 20,
+    "waveExtension": 15,
+    "strokeLinecap": "butt",
+    "strokeLinejoin": "miter",
+    "colorTreatment": "dual",
+    "aperturePath": "M91 22 A48 48 0 0 0 11 46 M11 66 A48 48 0 0 0 91 90",
+    "wavePath": "M0 56 H18 C32 56 34 30 47 30 S60 82 73 82 S86 56 100 56 H115"
+  },
+  "wordmark": {
+    "fontFamily": "Space Grotesk",
+    "fontWeight": 500,
+    "letterSpacing": -3,
+    "exportedTypeface": "Space Grotesk Medium",
+    "status": "final"
+  },
+  "messaging": {
+    "primary": "Explore. Discover. Create.",
+    "secondary": "Human creativity. Amplified by intelligence.",
+    "taglineEnabled": true
+  },
+  "opticalSizes": {
+    "display": 4,
+    "compact": 6,
+    "micro": 9
+  },
+  "hero": {
+    "source": "marketing/cer10ai-hero.svg",
+    "preserveOriginal": true,
+    "sha256": "3098328b0c3e91d9be24742324a0e4326f1e2a262f8077828996adbc73209d56"
+  }
+}

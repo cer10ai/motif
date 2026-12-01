@@ -1,0 +1,42 @@
+{
+  "duration": {
+    "instant": {
+      "$type": "duration",
+      "$value": { "value": 0, "unit": "ms" }
+    },
+    "fast": {
+      "$type": "duration",
+      "$value": { "value": 100, "unit": "ms" }
+    },
+    "normal": {
+      "$type": "duration",
+      "$value": { "value": 180, "unit": "ms" }
+    },
+    "moderate": {
+      "$type": "duration",
+      "$value": { "value": 240, "unit": "ms" }
+    },
+    "slow": {
+      "$type": "duration",
+      "$value": { "value": 360, "unit": "ms" }
+    },
+    "expressive": {
+      "$type": "duration",
+      "$value": { "value": 600, "unit": "ms" }
+    }
+  },
+  "ease": {
+    "standard": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0, 0, 1]
+    },
+    "enter": {
+      "$type": "cubicBezier",
+      "$value": [0, 0, 0.2, 1]
+    },
+    "exit": {
+      "$type": "cubicBezier",
+      "$value": [0.4, 0, 1, 1]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+@layer c10.components {
+  .c10-dialog {
+    inline-size: min(32rem, calc(100vw - var(--c10-space-8)));
+    max-block-size: calc(100dvh - var(--c10-space-8));
+    padding: 0;
+    border: 1px solid var(--c10-border-default);
+    border-radius: var(--c10-radius-xl);
+    background: var(--c10-bg-elevated);
+    color: var(--c10-text-primary);
+    box-shadow: var(--c10-shadow-lg);
+  }
+
+  .c10-dialog::backdrop {
+    background: var(--c10-bg-overlay);
+  }
+
+  .c10-dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .c10-dialog header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--c10-space-4);
+    padding: var(--c10-space-4) var(--c10-space-4) 0 var(--c10-space-6);
+  }
+
+  .c10-dialog h2 {
+    margin: 0;
+    font-size: var(--c10-font-size-xl);
+  }
+
+  .c10-dialog-body {
+    overflow-y: auto;
+    padding: var(--c10-space-4) var(--c10-space-6);
+  }
+
+  .c10-dialog footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--c10-space-2);
+    padding: var(--c10-space-4) var(--c10-space-6) var(--c10-space-6);
+  }
+}

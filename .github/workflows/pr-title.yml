@@ -33,6 +33,7 @@ jobs:
             motif-api
             motif-workers
             motif-shared
+            motif-ui
             site
             spectrum
             infra

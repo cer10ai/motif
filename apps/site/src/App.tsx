@@ -1,4 +1,4 @@
-import { Button, Logo } from '@cer10ai/spectrum'
+import { Button, Logo, Panel, ThemeToggle } from '@cer10ai/spectrum'
 import { products, services, type Product } from './products'
 
 function Listing({ id, title, items, empty }: { id: string; title: string; items: Product[]; empty: string }) {
@@ -10,12 +10,14 @@ function Listing({ id, title, items, empty }: { id: string; title: string; items
       ) : (
         <ul className="cards">
           {items.map((item) => (
-            <li key={item.name} className="card">
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              <Button href={item.url} variant="secondary">
-                Open {item.name}
-              </Button>
+            <li key={item.name}>
+              <Panel className="card">
+                <h3>{item.name}</h3>
+                <p>{item.description}</p>
+                <Button href={item.url} variant="secondary">
+                  Open {item.name}
+                </Button>
+              </Panel>
             </li>
           ))}
         </ul>
@@ -32,6 +34,8 @@ export default function App() {
         <nav aria-label="Primary">
           <a href="#products">Products</a>
           <a href="#services">Services</a>
+          <a href="/design/">Design</a>
+          <ThemeToggle />
         </nav>
       </header>
       <main>

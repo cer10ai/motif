@@ -287,7 +287,7 @@ The stack has two layers: a **reasoning LLM** (analysis, categorization, tool-ca
 
 | Layer | Choice |
 |-------|--------|
-| Frontend | React + TypeScript PWA (phone-first); Tauri companion later |
+| Frontend | React + TypeScript PWA (phone-first); Tauri companion later; Spectrum design system (DTCG tokens, Style Dictionary) |
 | Backend | Python FastAPI + Python workers + Postgres-backed queue |
 | AI | Two-tier hosted LLMs (orchestration + audio understanding) with self-hosted pYIN/CREPE, Basic Pitch, Demucs, Essentia, OMR; optional on-demand GPU |
 | Storage | PostgreSQL (+ pgvector later) + S3-compatible object storage (R2/B2) |
@@ -318,7 +318,8 @@ studio/                       # GitHub: cer10ai/studio
 │   ├── motif-api/            # FastAPI                       (cer10ai-motif-api)
 │   └── motif-workers/        # audio/ML job handlers, one module per tool (planned)
 ├── packages/
-│   ├── spectrum/             # UX design system + brand assets (@cer10ai/spectrum)
+│   ├── spectrum/             # design tokens (DTCG + Style Dictionary), components, brand kit (@cer10ai/spectrum)
+│   ├── motif-ui/             # Motif UI components: transport, waveform, meter, piano roll (@cer10ai/motif-ui)
 │   └── motif-shared/         # OpenAPI-generated client, job schemas (@cer10ai/motif-shared) (planned)
 ├── infra/                    # docker-compose, Caddyfile, Dockerfiles, deploy script
 ├── scripts/ci/               # CI helpers (deploy planning) with node:test tests
@@ -334,7 +335,8 @@ studio/                       # GitHub: cer10ai/studio
 |------|------|----------|-------|
 | `motif` (`motif-web` + `motif-api` + `motif-workers`) | Product | `motif.cer10.ai` | The first product; the rest of this HLD |
 | `site` | App (React) | `cer10.ai` | Organization landing page: icon, navigation, hero banner, and a list of products and services (Motif links to `motif.cer10.ai`). Scaffolded: `apps/site` |
-| `spectrum` | Library | none (not deployed) | The frontend design system and cer10.ai brand assets. Scaffolded: `packages/spectrum` (CSS tokens, `Button`, `Logo`, icon SVG), consumed as source by `site` and `motif-web` |
+| `spectrum` | Library | none (not deployed) | The frontend design system and cer10.ai brand kit: DTCG tokens built with Style Dictionary into CSS, JSON, TypeScript, Swift, Kotlin and Tokens Studio files; themes; React components (icons, inputs, dialog, buttons, panels) and a Vite plugin. Implemented: `packages/spectrum`, consumed by `site` and `motif-web`; see [Design system](#design-system) |
+| `motif-ui` | Library | none (not deployed) | Motif-specific components built on Spectrum tokens: transport, waveform, audio meter, piano roll. Implemented: `packages/motif-ui`, consumed by `site` (design reference) and, as Motif screens are built, `motif-web` |
 
 ```mermaid
 flowchart LR
@@ -350,8 +352,12 @@ flowchart LR
         API["motif-api"]
         WRK["motif-workers"]
     end
+    MUI["motif-ui<br/>Motif components"]
+    SPEC --> MUI
     SPEC --> SITE
     SPEC --> WEB
+    MUI --> SITE
+    MUI --> WEB
     SHARED --> WEB
     API -. "OpenAPI spec generates" .-> SHARED
     API --> WRK
@@ -361,6 +367,33 @@ flowchart LR
 Solid arrows are build-time dependencies; a change to the source of an arrow affects everything it points to. The dashed OpenAPI edge (not yet implemented, because `motif-shared` does not exist) will cross the Python/TypeScript boundary and be declared explicitly in the build graph (see [Build caching](#build-caching-and-affected-only-builds)). `infra/` is also an Nx project that every deployable depends on, so a change to a Dockerfile, the Caddyfile or Compose rebuilds all deployables.
 
 Tooling: pnpm workspaces for TypeScript, `uv` for Python, Nx for the task graph and caching, Release Please for versioning, and (once `motif-shared` exists) an OpenAPI-generated client so frontend and backend types stay in sync.
+
+### Design system
+
+**Implemented in `packages/spectrum`; decision in [ADR-012](adr/012-spectrum-design-tokens.md).** Visual design rationale and token documentation are in the package [README](../packages/spectrum/README.md); a generated reference (swatches, type, spacing, motion, components) is served at `cer10.ai/design/`.
+
+```mermaid
+flowchart LR
+    SRC["tokens/*.tokens.json<br/>W3C DTCG 2025.10"] --> SD["Style Dictionary v5<br/>custom transforms + formats"]
+    SD --> CSS["dist/css<br/>layered custom properties"]
+    SD --> JSON["dist/json<br/>resolved tokens per theme"]
+    SD --> TS["dist/ts<br/>typed var() references"]
+    SD --> NAT["dist/swift, dist/kotlin<br/>SwiftUI and Compose"]
+    SD --> FIG["figma/<br/>Tokens Studio sets + themes"]
+    CSS --> APPS["site, motif-web"]
+    TS --> APPS
+    JSON --> TEST["WCAG contrast + parity tests"]
+    JSON --> DOC["site /design reference"]
+```
+
+- **Token layers:** core (primitives) → semantic (themes `dark` and `light`, density, reduced motion) → product (`data-product="motif"`: teal accent and Motif track, harmony, graph, transport and meter tokens) → component CSS. References stay `var()` references in the output.
+- **Naming:** `--c10-*` for org-level tokens, `--motif-*` for a product's own tokens; classes are `c10-*`.
+- **Theming:** dark is the default; `system | light | dark` is stored locally and applied as `data-theme` by a small external script before first paint, so it works under the `default-src 'self'` CSP. `data-density` selects compact, comfortable or touch sizing.
+- **Delivery:** `@cer10ai/spectrum/styles.css` (tokens, base, components), `products/motif.css` (Motif tokens), self-hosted variable fonts (`fonts.css`), and a Vite plugin that injects the theme script, `theme-color` metas and favicons and ships the PWA icons from the brand kit.
+- **Components:** Spectrum has `Button`, `Panel`, `Icon` (own outlined set), `TextField`, `TextArea`, `Select`, `Checkbox`, `Switch`, `Slider`, `Dialog` (native `<dialog>`), `Logo`, `ProvenanceBadge` and `ThemeToggle`. `motif-ui` has `Transport`, `Waveform`, `AudioMeter` and a keyboard-accessible `PianoRoll`; it reads Spectrum tokens only.
+- **Other platforms:** Style Dictionary also emits SwiftUI (`dist/swift`) and Compose (`dist/kotlin`) token objects for colors, dimensions, durations, numbers, weights and families (the Swift output is type-checked in tests), for the Tauri companion's native shells or a later mobile app. Tokens Studio sets and themes are generated into `packages/spectrum/figma/` (committed; CI fails on drift) for one-way sync to Figma: design reads code, and Figma-side edits are made back in the DTCG files through a PR.
+- **Quality:** broken references fail the build; Vitest asserts token structure and WCAG 2.2 AA contrast for text, status, focus and border pairs in every theme and product theme; Stylelint forbids literal colors and unknown token variables in app CSS. AI-generated content must always carry a provenance label or icon, never color alone (`ProvenanceBadge`).
+- **Frontend consequence:** Motif components that need color, spacing or motion read tokens (CSS variables, or `cssVar()` in TypeScript for canvas drawing) and never hard-code values.
 
 ### Naming conventions
 
@@ -420,7 +453,7 @@ flowchart TD
 
 **Implemented with [Nx](https://nx.dev).** It is polyglot: JavaScript projects expose their `package.json` scripts as targets (`lint`, `typecheck`, `test`, `build`), and the Python project (`services/motif-api/project.json`) wraps `uv run ruff|pyright|pytest`. Project names and tags live in `package.json` under `nx` (`deployable` marks what ships as an image). Run everything with `pnpm run check`, or only what changed with `pnpm run affected`.
 
-- **Project graph.** JavaScript dependencies are inferred from `workspace:*` references (`site` and `motif-web` depend on `spectrum`). `infra/` is a project that every deployable depends on. Future cross-language edges (the OpenAPI contract from `motif-api` to `motif-shared`) are declared as `implicitDependencies`.
+- **Project graph.** JavaScript dependencies are inferred from `workspace:*` references (`site` and `motif-web` depend on `spectrum`). `spectrum` has a generated `build` output (`dist/`), so `lint`, `typecheck` and `test` of every project depend on `^build`. `infra/` is a project that every deployable depends on. Future cross-language edges (the OpenAPI contract from `motif-api` to `motif-shared`) are declared as `implicitDependencies`.
 - **Affected.** `nx affected -t lint typecheck test build` runs only the changed projects plus everything that depends on them, so a `spectrum` change rebuilds and retests `site` and `motif-web`, while a `motif-api` change does not touch `site`. Documentation-only changes affect nothing.
 - **Computation cache.** Task results are cached by a hash of inputs (the project's files, its dependencies' files, `nx.json`). Locally this is `.nx/cache` (git-ignored); in CI it is restored with `actions/cache` (free). A remote cache (Nx Cloud free tier or a self-hosted bucket) can replace it if CI time grows. Nx Cloud stays disabled (`neverConnectToCloud`).
 - **Contract drift.** Once `motif-shared` exists, CI will regenerate the OpenAPI client and fail if it is stale.
@@ -441,7 +474,7 @@ Alternatives considered: **Turborepo** (simpler, but models only the JavaScript 
 
 **Recommendation: independent semantic versions per component, driven by Conventional Commits and [Release Please](https://github.com/googleapis/release-please) in manifest mode.** Release Please is GitHub-native and free, and handles Node (`package.json`), Python (`pyproject.toml`) and generic components in one repository.
 
-- **Components** are the deployables and libraries: `motif-web`, `motif-api`, `site`, `spectrum` today, later `motif-workers` and `motif-shared`. Each has its own version, `CHANGELOG.md` and tag (`motif-api-v0.2.0`). `release-please-config.json` and `.release-please-manifest.json` at the repo root list them; `bootstrap-sha` keeps the pre-monorepo history out of the first changelogs. Adding a component means adding it to both files.
+- **Components** are the deployables and libraries: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui` today, later `motif-workers` and `motif-shared`. Each has its own version, `CHANGELOG.md` and tag (`motif-api-v0.2.0`). `release-please-config.json` and `.release-please-manifest.json` at the repo root list them; `bootstrap-sha` keeps the pre-monorepo history out of the first changelogs. Adding a component means adding it to both files.
 - **Commits** follow Conventional Commits with the component as scope (`feat(motif-api): ...`, `fix(spectrum): ...`). `feat` bumps minor, `fix` patch, `!` or `BREAKING CHANGE:` bumps minor while in `0.x` (`bump-minor-pre-major`) and major afterwards. The [PR title check](../.github/workflows/pr-title.yml) enforces the format and the allowed scopes. Dependabot uses `fix(deps)` for runtime dependencies so they release, and `chore(deps-dev)` for development ones so they do not.
 - **Release PRs.** Release Please keeps one open release PR per component on `main` with the version bump and changelog (for Python it also updates `uv.lock`). Merging it creates the tag and GitHub Release.
 - **Dependents.** Release Please is path-based and does not follow the dependency graph. The deploy step asks Nx for the deployables that depend on each released component (`nx show projects --affected --files=<component>/CHANGELOG.md --projects tag:deployable`). A dependent that was not released itself is rebuilt and tagged `<version>-<short sha>` (for example `0.1.0-3fa9c12` after a `spectrum` release). Python-to-TypeScript changes will flow through the committed OpenAPI client once `motif-shared` exists.
@@ -540,6 +573,7 @@ Rules: inputs and outputs are Assets, tools are idempotent and cache by input ha
 | API | Contract tests from the OpenAPI spec; auth and `user_id` scoping tests |
 | External services | LLM and IDP are mocked in CI; optional manual smoke tests with real keys |
 | End-to-end | A small Playwright suite: upload → analyze → export |
+| Design system | Token structure and theme parity, WCAG contrast of every themed color pair, native and Figma output checks, component tests, and Stylelint on app CSS (see [Design system](#design-system)) |
 
 ## 8. Operations, Backup & Cost
 
@@ -571,24 +605,25 @@ Target: about **$25/month all-in**; do not exceed **$50** without a compelling r
 
 ## 9. Milestones
 
-Each milestone is usable on its own, so the application is useful early and grows over time. The first real use case (phone melody → sheet music/MIDI/audio) lands in M1.
+Each milestone is usable on its own, so the application is useful early and grows over time. M1 establishes the applications and shared design system; the first real use case (phone melody → sheet music/MIDI/audio) lands in M2.
 
 | # | Milestone | Acceptance criteria |
 |---|-----------|---------------------|
 | M0 | Foundation | Monorepo, CI, Docker Compose, deployed behind HTTPS, OIDC login restricted to me, installable PWA on my phone |
-| M1 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite |
-| M2 | Studio capture & analysis | Record via the Focusrite in the desktop browser (audio, plus MIDI from keys); tempo/key analysis; stem separation; WAV/MIDI export |
-| M3 | LLM agent | Chat-driven analysis and tagging that calls worker tools; budget cap and job cost log in place |
-| M4 | Sheet music import | OMR import with a review step |
-| M5 | Desktop companion | System-audio capture; exports sync to Ableton folder |
-| M6 | Ableton control | Optional live control through AbletonOSC (no Max for Live needed) |
-| M7 | Generation | Symbolic and audio generation; optional on-demand GPU, within budget |
+| M1 | Applications & design system | Set up the `site` landing page and `motif-web` application shell using the shared Spectrum design system; tokens, dark/light themes, reusable components and brand assets are integrated; responsive, accessible UI and design reference are available |
+| M2 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite |
+| M3 | Studio capture & analysis | Record via the Focusrite in the desktop browser (audio, plus MIDI from keys); tempo/key analysis; stem separation; WAV/MIDI export |
+| M4 | LLM agent | Chat-driven analysis and tagging that calls worker tools; budget cap and job cost log in place |
+| M5 | Sheet music import | OMR import with a review step |
+| M6 | Desktop companion | System-audio capture; exports sync to Ableton folder |
+| M7 | Ableton control | Optional live control through AbletonOSC (no Max for Live needed) |
+| M8 | Generation | Symbolic and audio generation; optional on-demand GPU, within budget |
 
 ## 10. Risks & Open Questions
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| **Phone limits.** No system-audio capture; iOS stops recording when the page is backgrounded or the screen locks. | Phone is for mic recording only | Wake Lock, record-then-upload, and a clear "keep screen on" prompt; verify on your phone in M1 |
+| **Phone limits.** No system-audio capture; iOS stops recording when the page is backgrounded or the screen locks. | Phone is for mic recording only | Wake Lock, record-then-upload, and a clear "keep screen on" prompt; verify on your phone in M2 |
 | **Melody transcription accuracy.** Sung pitch is imprecise; rhythm quantization can produce unreadable notation. | Wrong notes/rhythms in sheet music | Monophonic pitch tracker, tempo/key detection, adjustable quantization, and a quick edit/preview step before export |
 | **Ableton Live Lite limits.** No Max for Live; 8 tracks and 16 scenes. | No in-Live panel; few stems per project | File-based import and Remote Script control work in Lite; upgrade only if the limits block you |
 | **Ableton has no cloud API** | Integration is local only | Download first, then a desktop companion |
@@ -598,7 +633,7 @@ Each milestone is usable on its own, so the application is useful early and grow
 | **OMR accuracy** on photos and complex scores | Wrong notation | Review/edit step before export |
 | **Internet-exposed personal server** | Compromise | Allowlisted login, HTTPS, rate limits, sandboxed workers, automatic updates |
 
-Open questions: which VPS size handles Demucs acceptably; which LLM provider is cheapest at acceptable tool-calling quality; whether to use a Remote Script bridge on your Live 12 Lite install (verify before M6).
+Open questions: which VPS size handles Demucs acceptably; which LLM provider is cheapest at acceptable tool-calling quality; whether to use a Remote Script bridge on your Live 12 Lite install (verify before M7).
 
 ## 11. ADR Index
 
@@ -615,3 +650,5 @@ Initial records capture proposed decisions and outstanding validation:
 9. [ADR-009: Affected-only builds and caching](adr/009-affected-builds-and-caching.md)
 10. [ADR-010: Versioning and releases](adr/010-versioning-and-releases.md)
 11. [ADR-011: Deploy pipeline and shared proxy](adr/011-deploy-pipeline-and-shared-proxy.md)
+12. [ADR-012: Spectrum design tokens with Style Dictionary](adr/012-spectrum-design-tokens.md)
+13. [ADR-013: Motif UI package, native token outputs and Figma sync](adr/013-motif-ui-native-and-figma.md)

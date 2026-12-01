@@ -1,0 +1,38 @@
+{
+  "text": {
+    "link": {
+      "$type": "color",
+      "$value": "{accent.$root}"
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "color",
+      "$value": "{accent.$root}"
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" }
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": { "value": 3, "unit": "px" }
+    }
+  },
+  "control": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{control.md}"
+    }
+  },
+  "panel": {
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.4}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "tokenSetOrder": [
+    "core",
+    "layout",
+    "theme-dark",
+    "theme-light",
+    "density-compact",
+    "density-comfortable",
+    "density-touch",
+    "motion-reduced",
+    "product-motif",
+    "product-motif-light"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "brand": {
+    "palette": {
+      "creative-violet": {
+        "$type": "color",
+        "$value": "{color.violet.400}"
+      },
+      "harmonic-teal": {
+        "$type": "color",
+        "$value": "{color.teal.300}"
+      },
+      "signal-indigo": {
+        "$type": "color",
+        "$value": "{color.indigo.400}"
+      },
+      "expression-rose": {
+        "$type": "color",
+        "$value": "{color.rose.400}"
+      },
+      "analog-amber": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      },
+      "studio-graphite": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "neutral-50": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      }
+    },
+    "wordmark": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{font.display}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font-weight.medium}"
+      }
+    }
+  }
+}
