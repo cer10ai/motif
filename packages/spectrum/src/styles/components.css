@@ -96,6 +96,48 @@
     box-shadow: var(--c10-shadow-md);
   }
 
+  .c10-hero-banner {
+    overflow: hidden;
+    border-radius: var(--c10-radius-xl);
+  }
+
+  .c10-hero-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .c10-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--c10-space-4);
+    min-width: 0;
+  }
+
+  .c10-card-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--c10-space-3);
+  }
+
+  .c10-card-heading .c10-icon {
+    color: var(--c10-text-primary);
+  }
+
+  .c10-card h2,
+  .c10-card h3,
+  .c10-card p {
+    margin: 0;
+  }
+
+  .c10-card h2 {
+    font-size: var(--c10-font-size-xl);
+  }
+
+  .c10-card p {
+    color: var(--c10-text-secondary);
+  }
+
   .c10-ai-content {
     padding: var(--c10-space-3);
     border-inline-start: 2px solid var(--c10-ai-border);
