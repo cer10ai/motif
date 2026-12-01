@@ -172,6 +172,9 @@ importers:
 
   apps/motif-web:
     dependencies:
+      '@cer10ai/motif-ui':
+        specifier: workspace:*
+        version: link:../../packages/motif-ui
       '@cer10ai/spectrum':
         specifier: workspace:*
         version: link:../../packages/spectrum
