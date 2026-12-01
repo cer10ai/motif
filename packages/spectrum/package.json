@@ -1,7 +1,7 @@
 {
   "name": "@cer10ai/spectrum",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "cer10 design system: DTCG design tokens built with Style Dictionary, React components and the brand kit",
   "type": "module",
   "nx": {
@@ -9,17 +9,31 @@
     "targets": {
       "build": {
         "cache": true,
-        "inputs": ["{projectRoot}/tokens/**/*", "{projectRoot}/build/**/*", "{projectRoot}/src/styles/**/*", "{projectRoot}/package.json"],
-        "outputs": ["{projectRoot}/dist", "{projectRoot}/figma"]
+        "inputs": [
+          "{projectRoot}/tokens/**/*",
+          "{projectRoot}/build/**/*",
+          "{projectRoot}/src/styles/**/*",
+          "{projectRoot}/package.json"
+        ],
+        "outputs": [
+          "{projectRoot}/dist",
+          "{projectRoot}/figma"
+        ]
       },
       "lint": {
-        "dependsOn": ["build"]
+        "dependsOn": [
+          "build"
+        ]
       },
       "typecheck": {
-        "dependsOn": ["build"]
+        "dependsOn": [
+          "build"
+        ]
       },
       "test": {
-        "dependsOn": ["build"]
+        "dependsOn": [
+          "build"
+        ]
       }
     }
   },
