@@ -1,0 +1,46 @@
+{
+  "motif": {
+    "track": {
+      "height": {
+        "sm": {
+          "$type": "dimension",
+          "$value": { "value": 32, "unit": "px" }
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": { "value": 48, "unit": "px" }
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": { "value": 80, "unit": "px" }
+        }
+      }
+    },
+    "transport": {
+      "height": {
+        "$type": "dimension",
+        "$value": { "value": 56, "unit": "px" }
+      }
+    },
+    "timeline": {
+      "ruler": {
+        "height": {
+          "$type": "dimension",
+          "$value": { "value": 32, "unit": "px" }
+        }
+      }
+    },
+    "sidebar": {
+      "width": {
+        "$type": "dimension",
+        "$value": { "value": 240, "unit": "px" }
+      }
+    },
+    "inspector": {
+      "width": {
+        "$type": "dimension",
+        "$value": { "value": 320, "unit": "px" }
+      }
+    }
+  }
+}

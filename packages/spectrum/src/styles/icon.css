@@ -1,0 +1,27 @@
+@layer c10.components {
+  .c10-icon {
+    inline-size: var(--c10-icon-md);
+    block-size: var(--c10-icon-md);
+    flex: none;
+  }
+
+  .c10-icon[data-size="xs"] {
+    inline-size: var(--c10-icon-xs);
+    block-size: var(--c10-icon-xs);
+  }
+
+  .c10-icon[data-size="sm"] {
+    inline-size: var(--c10-icon-sm);
+    block-size: var(--c10-icon-sm);
+  }
+
+  .c10-icon[data-size="lg"] {
+    inline-size: var(--c10-icon-lg);
+    block-size: var(--c10-icon-lg);
+  }
+
+  .c10-icon[data-size="xl"] {
+    inline-size: var(--c10-icon-xl);
+    block-size: var(--c10-icon-xl);
+  }
+}

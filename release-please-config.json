@@ -8,6 +8,7 @@
   "packages": {
     "apps/motif-web": { "release-type": "node", "component": "motif-web" },
     "apps/site": { "release-type": "node", "component": "site" },
+    "packages/motif-ui": { "release-type": "node", "component": "motif-ui" },
     "packages/spectrum": { "release-type": "node", "component": "spectrum" },
     "services/motif-api": {
       "release-type": "python",

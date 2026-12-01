@@ -68,18 +68,18 @@ It builds and publishes `ghcr.io/cer10ai/cer10ai-motif-api`, `-motif-web` and `-
 
 ## 6. Verify (M0 acceptance)
 
-- `https://cer10.ai` shows the landing page with a link to Motif.
+- `https://cer10.ai` shows the landing page with a link to Motif; `https://cer10.ai/design/` shows the Spectrum design reference.
 - `https://motif.cer10.ai/api/health` returns `{"status":"ok"}`.
 - Opening Motif shows *Sign in with Google*; your allowlisted account signs in; another Google account gets 403.
-- Phone: open Motif in Chrome (Android) or Safari (iOS) → *Install app* / *Add to Home Screen* → it opens standalone with the Motif icon.
+- Phone: open Motif in Chrome (Android) or Safari (iOS) → *Install app* / *Add to Home Screen* → it opens standalone with the Aperture Flow icon and a dark splash (`theme_color` from the Spectrum tokens).
 - `docker compose --env-file .env --env-file versions.env ps` shows all four services healthy.
 
 ## 7. Releases and deploys
 
 Decisions: [ADR-010](../adr/010-versioning-and-releases.md) and [ADR-011](../adr/011-deploy-pipeline-and-shared-proxy.md).
 
-1. Merging `develop` into `main` makes Release Please open or update one release PR per component (`motif-web`, `motif-api`, `site`, `spectrum`). Merging a release PR creates the tag (for example `motif-api-v0.2.0`) and a GitHub Release.
-2. The Release workflow's deploy set is the released deployables plus the deployables that depend on a released library (a `spectrum` release redeploys `site` and `motif-web`, tagged `<version>-<short sha>` when they were not released themselves).
+1. Merging `develop` into `main` makes Release Please open or update one release PR per component (`motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui`). Merging a release PR creates the tag (for example `motif-api-v0.2.0`) and a GitHub Release.
+2. The Release workflow's deploy set is the released deployables plus the deployables that depend on a released library (a `spectrum` release redeploys `site` and `motif-web`; a `motif-ui` release redeploys the apps that use it, tagged `<version>-<short sha>` when they were not released themselves).
 3. Images are pushed as `:<version>` and `:sha-<git>`. `infra/deploy.sh` updates only the changed entries in `versions.env` on the server and keeps the previous file as `versions.env.prev`.
 4. It then runs `pull` and `up -d --wait` for the backends, then the web apps, then the `proxy`, and reloads Caddy. Any failure (including a failed healthcheck) restores `versions.env.prev`.
 5. `develop` only publishes `sha-<git>` images; there is no staging deployment.

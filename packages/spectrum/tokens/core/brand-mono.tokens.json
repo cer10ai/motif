@@ -1,0 +1,100 @@
+{
+  "brand": {
+    "mono": {
+      "black": {
+        "background": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "aperture": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "wave": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "tagline": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        }
+      },
+      "white": {
+        "background": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0627, 0.0863], "hex": "#101016" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "aperture": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "wave": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        },
+        "tagline": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" },
+          "$extensions": {
+            "ai.cer10": {
+              "css": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

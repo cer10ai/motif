@@ -1,0 +1,28 @@
+{
+  "duration": {
+    "instant": {
+      "value": "0ms",
+      "type": "other"
+    },
+    "fast": {
+      "value": "0ms",
+      "type": "other"
+    },
+    "normal": {
+      "value": "0ms",
+      "type": "other"
+    },
+    "moderate": {
+      "value": "0ms",
+      "type": "other"
+    },
+    "slow": {
+      "value": "0ms",
+      "type": "other"
+    },
+    "expressive": {
+      "value": "0ms",
+      "type": "other"
+    }
+  }
+}

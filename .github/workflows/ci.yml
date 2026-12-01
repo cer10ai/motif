@@ -62,6 +62,14 @@ jobs:
       - name: Full checks without cache
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: pnpm exec nx run-many -t lint typecheck test build --skip-nx-cache
+      # The Figma (Tokens Studio) sync files are generated and committed; the build regenerates them.
+      - name: Generated Figma tokens are up to date
+        run: |
+          if [ -n "$(git status --porcelain -- packages/spectrum/figma)" ]; then
+            git status --porcelain -- packages/spectrum/figma
+            echo "Run 'pnpm --filter @cer10ai/spectrum build' and commit packages/spectrum/figma." >&2
+            exit 1
+          fi
       - run: pnpm run test:ci-scripts
       - id: deployables
         run: |
