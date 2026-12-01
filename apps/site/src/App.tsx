@@ -1,28 +1,28 @@
-import { Button, Logo, Panel, ThemeToggle } from '@cer10ai/spectrum'
+import { Button, Card, HeroBanner, Logo, ThemeToggle } from '@cer10ai/spectrum'
+import heroBanner from '@cer10ai/spectrum/brand/marketing/hero-banner.svg'
 import { products, services, type Product } from './products'
 
 function Listing({ id, title, items, empty }: { id: string; title: string; items: Product[]; empty: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{title}</h2>
+    <Card id={id} title={title} icon={id === 'products' ? 'monitor' : 'settings'}>
       {items.length === 0 ? (
         <p className="muted">{empty}</p>
       ) : (
-        <ul className="cards">
+        <ul className="listing">
           {items.map((item) => (
             <li key={item.name}>
-              <Panel className="card">
+              <div className="listing-item">
                 <h3>{item.name}</h3>
                 <p>{item.description}</p>
                 <Button href={item.url} variant="secondary">
                   Open {item.name}
                 </Button>
-              </Panel>
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -39,13 +39,21 @@ export default function App() {
         </nav>
       </header>
       <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <h1 id="hero-title">Tools for creative work, powered by AI</h1>
-          <p>cer10 builds focused products that put AI to work alongside the tools you already use.</p>
-          <Button href="#products">Explore products</Button>
-        </section>
-        <Listing id="products" title="Products" items={products} empty="Products are coming soon." />
-        <Listing id="services" title="Services" items={services} empty="Services will be listed here." />
+        <HeroBanner
+          title="Explore. Discover. Create."
+          description="Human creativity. Amplified by intelligence."
+          imageSrc={heroBanner}
+          imageWidth={1440}
+          imageHeight={640}
+        />
+        <div className="cards">
+          <Listing id="products" title="Products" items={products} empty="Products are coming soon." />
+          <Listing id="services" title="Services" items={services} empty="Services will be listed here." />
+          <Card id="design" title="Design" icon="edit">
+            <p>Spectrum is our shared design system: tokens, themes, components and brand assets.</p>
+            <Button href="/design/" variant="secondary">Explore Spectrum</Button>
+          </Card>
+        </div>
       </main>
       <footer className="site-footer">
         <small>© cer10</small>

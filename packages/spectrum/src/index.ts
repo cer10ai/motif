@@ -1,5 +1,7 @@
 export { Button, type ButtonSize, type ButtonVariant } from './Button'
+export { Card } from './Card'
 export { Dialog } from './Dialog'
+export { HeroBanner } from './HeroBanner'
 export { Icon, iconPaths, type IconName } from './Icon'
 export { Logo } from './Logo'
 export { Panel } from './Panel'

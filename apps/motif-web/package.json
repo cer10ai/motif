@@ -1,12 +1,16 @@
 {
   "name": "@cer10ai/motif-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "nx": {
     "name": "motif-web",
-    "tags": ["deployable"],
-    "implicitDependencies": ["infra"]
+    "tags": [
+      "deployable"
+    ],
+    "implicitDependencies": [
+      "infra"
+    ]
   },
   "scripts": {
     "dev": "pnpm --filter @cer10ai/spectrum build && vite",

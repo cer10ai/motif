@@ -187,7 +187,7 @@ Layer order is `c10.reset, c10.tokens, c10.base, c10.components`, so unlayered a
 | `@cer10ai/spectrum/tokens.css` | tokens only |
 | `@cer10ai/spectrum/products/motif.css` | Motif product tokens (`--motif-*`, teal accent) |
 | `@cer10ai/spectrum/fonts.css` | self-hosted Latin variable fonts (Inter, Space Grotesk, JetBrains Mono) |
-| `@cer10ai/spectrum` | `Button`, `Panel`, `Icon`, `TextField`, `TextArea`, `Select`, `Checkbox`, `Switch`, `Slider`, `Dialog`, `Logo`, `ProvenanceBadge`, `ThemeToggle`, theme helpers, `cssVar()` |
+| `@cer10ai/spectrum` | `Button`, `Panel`, `Card`, `HeroBanner`, `Icon`, `TextField`, `TextArea`, `Select`, `Checkbox`, `Switch`, `Slider`, `Dialog`, `Logo`, `ProvenanceBadge`, `ThemeToggle`, theme helpers, `cssVar()` |
 | `@cer10ai/motif-ui` | Motif components `Transport`, `Waveform`, `AudioMeter`, `PianoRoll` (own package, `packages/motif-ui`) |
 | `dist/swift/*.swift`, `dist/kotlin/*.kt` | SwiftUI and Compose objects: `SpectrumDark`, `SpectrumLight`, `MotifDark`, `MotifLight` (colors, dimensions, durations, numbers, weights, families) |
 | `figma/*.json` | Tokens Studio sets, `$themes.json`, `$metadata.json` |
@@ -212,6 +212,8 @@ Run from the repo root (Nx builds tokens first where needed):
 - Stylelint rejects literal colors and unknown `--c10-*`/`--motif-*` variables in the package and in apps.
 
 ### Icons, inputs and dialogs
+
+- `HeroBanner` displays supplied artwork with an accessible, visually hidden `title` (the page's `h1`) and `description`; pass the artwork URL and intrinsic `imageWidth`/`imageHeight`. `Card` groups content under an `h2`, with an optional Spectrum `icon`. The site uses these for its brand hero and Products, Services and Design cards.
 
 - `Icon` draws from our own outlined set (24px grid, 2px round stroke; `iconPaths` lists them). Icons are decorative unless you pass `label`. Add an icon in `src/icons/paths.ts`.
 - `TextField`, `TextArea`, `Select`, `Checkbox`, `Switch` and `Slider` wrap native controls with a label, optional hint and error. Errors set `aria-invalid` and show text with an icon, never color alone. `Select` stays a native `<select>` for phones.

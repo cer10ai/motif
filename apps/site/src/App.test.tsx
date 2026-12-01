@@ -7,7 +7,11 @@ afterEach(cleanup)
 describe('App', () => {
   it('shows the hero banner and primary navigation', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Explore. Discover. Create.' })).toBeInTheDocument()
+    for (const name of ['Products', 'Services', 'Design']) {
+      expect(screen.getByRole('region', { name })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('link', { name: 'Explore Spectrum' })).toHaveAttribute('href', '/design/')
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     expect(within(nav).getByRole('link', { name: 'Products' })).toHaveAttribute('href', '#products')
   })
