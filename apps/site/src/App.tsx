@@ -29,6 +29,7 @@ function Listing({ id, title, items, empty }: { id: string; title: string; items
 export default function App() {
   return (
     <>
+      {/* TODO (cer10): Temporary remove header since HeroBanner and Cards cover the main content
       <header className="site-header">
         <Logo />
         <nav aria-label="Primary">
@@ -37,7 +38,8 @@ export default function App() {
           <a href="/design/">Design</a>
           <ThemeToggle />
         </nav>
-      </header>
+      </header> 
+      */}
       <main>
         <HeroBanner
           title="Explore. Discover. Create."
