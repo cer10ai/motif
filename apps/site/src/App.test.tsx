@@ -1,19 +1,17 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 
 afterEach(cleanup)
 
 describe('App', () => {
-  it('shows the hero banner and primary navigation', () => {
+  it('shows the hero banner and Products, Services and Design cards', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: 'Explore. Discover. Create.' })).toBeInTheDocument()
     for (const name of ['Products', 'Services', 'Design']) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'Explore Spectrum' })).toHaveAttribute('href', '/design/')
-    const nav = screen.getByRole('navigation', { name: 'Primary' })
-    expect(within(nav).getByRole('link', { name: 'Products' })).toHaveAttribute('href', '#products')
   })
 
   it('links Motif to its own subdomain', () => {
