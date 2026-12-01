@@ -26,6 +26,12 @@ describe('Transport', () => {
     expect(screen.queryByRole('button', { name: 'Record' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Loop' })).toBeNull()
   })
+
+  it('omits the play button when there is no play handler', () => {
+    render(<Transport playing={false} onStop={vi.fn()} onRecord={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: /^(Play|Pause)$/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Record' })).toBeInTheDocument()
+  })
 })
 
 describe('Waveform', () => {
