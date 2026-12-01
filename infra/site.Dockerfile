@@ -6,11 +6,14 @@ WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/site/package.json apps/site/
 COPY packages/spectrum/package.json packages/spectrum/
+COPY packages/motif-ui/package.json packages/motif-ui/
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter @cer10ai/site...
 COPY packages/spectrum packages/spectrum
+COPY packages/motif-ui packages/motif-ui
 COPY apps/site apps/site
-RUN pnpm --filter @cer10ai/site build
+# The `...` suffix builds workspace dependencies (spectrum tokens) first.
+RUN pnpm --filter @cer10ai/site... build
 
 FROM caddy:2-alpine
 COPY infra/static.Caddyfile /etc/caddy/Caddyfile

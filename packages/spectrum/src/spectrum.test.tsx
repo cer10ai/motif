@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Button, Logo } from '.'
+import { Button, Logo, Panel, ProvenanceBadge, cssVar } from '.'
 
 afterEach(cleanup)
 
@@ -11,10 +11,11 @@ describe('Button', () => {
   })
 
   it('renders a non-submitting button otherwise', () => {
-    render(<Button variant="secondary">Act</Button>)
+    render(<Button variant="ai" size="lg">Act</Button>)
     const button = screen.getByRole('button', { name: 'Act' })
     expect(button).toHaveAttribute('type', 'button')
-    expect(button).toHaveAttribute('data-variant', 'secondary')
+    expect(button).toHaveAttribute('data-variant', 'ai')
+    expect(button).toHaveAttribute('data-size', 'lg')
   })
 })
 
@@ -22,5 +23,38 @@ describe('Logo', () => {
   it('links to the given href with the label as its accessible name', () => {
     render(<Logo href="https://cer10.ai" />)
     expect(screen.getByRole('link', { name: 'cer10' })).toHaveAttribute('href', 'https://cer10.ai')
+  })
+
+  it('colors the mark with the theme-aware brand tokens', () => {
+    const { container } = render(<Logo />)
+    const [aperture, wave] = container.querySelectorAll('path')
+    expect(aperture.style.stroke).toBe('var(--c10-brand-mark-aperture)')
+    expect(wave.style.stroke).toBe('var(--c10-brand-mark-wave)')
+  })
+})
+
+describe('Panel', () => {
+  it('keeps its own class when the caller adds one', () => {
+    render(<Panel className="card" aria-label="Card" />)
+    expect(screen.getByRole('region', { name: 'Card' })).toHaveClass('c10-panel', 'card')
+  })
+
+  it('marks elevated panels', () => {
+    render(<Panel elevated aria-label="Details" />)
+    expect(screen.getByRole('region', { name: 'Details' })).toHaveAttribute('data-elevated', 'true')
+  })
+})
+
+describe('ProvenanceBadge', () => {
+  it('labels the source in text, not only in color', () => {
+    render(<ProvenanceBadge source="ai" />)
+    expect(screen.getByText('AI')).toHaveAttribute('data-source', 'ai')
+  })
+})
+
+describe('cssVar', () => {
+  it('returns the var() reference for a token path', () => {
+    expect(cssVar('bg.canvas')).toBe('var(--c10-bg-canvas)')
+    expect(cssVar('motif.waveform')).toBe('var(--motif-waveform)')
   })
 })

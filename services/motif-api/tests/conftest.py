@@ -39,11 +39,19 @@ def oidc() -> FakeOidc:
 @pytest.fixture
 def make_client(oidc: FakeOidc) -> Callable[..., TestClient]:
     def _make(**overrides: Any) -> TestClient:
-        settings = Settings(
-            _env_file=None,  # pyright: ignore[reportCallIssue]
-            allowed_emails="me@example.com",
-            **overrides,
-        )
+        test_settings: dict[str, Any] = {
+            "app_env": "local",
+            "base_url": "http://localhost:5173",
+            "session_secret": "test-session-secret-at-least-32-characters",
+            "session_max_age_seconds": 8 * 60 * 60,
+            "oidc_issuer": "https://idp.test",
+            "oidc_client_id": "test-client",
+            "oidc_client_secret": "test-client-secret",
+            "allowed_emails": "me@example.com",
+            "auth_disabled": False,
+        }
+        test_settings.update(overrides)
+        settings = Settings(_env_file=None, **test_settings)  # pyright: ignore[reportCallIssue]
         app = create_app(settings)
         app.state.oauth = FakeOAuth(oidc)
         return TestClient(app, follow_redirects=False)

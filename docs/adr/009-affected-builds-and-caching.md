@@ -16,6 +16,7 @@ Adopt **Nx** for the task graph, affected detection and computation caching.
 - CI runs `nx affected` against the merge base on pull requests and the last successful run on `develop` and `main`. A nightly (and manual) run executes everything with `--skip-nx-cache`.
 - The Nx cache is restored with `actions/cache`; Nx Cloud stays disabled. A remote cache is optional later.
 - Existing uv, pnpm and BuildKit (`type=gha`) caches stay; Docker builds run only for affected deployables.
+- Generated build output is an input to other projects' checks: `lint`, `typecheck` and `test` depend on `^build` (`nx.json`), so a library such as `spectrum` builds its generated tokens before its dependents are checked ([ADR-012](012-spectrum-design-tokens.md)).
 - One aggregate `ci-gate` job is the only required status check, so skipped jobs cannot block merges.
 - Once `motif-shared` exists, CI will fail when the generated OpenAPI client is stale.
 

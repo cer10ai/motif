@@ -1,0 +1,178 @@
+@layer c10.components {
+  .c10-button {
+    --c10-button-bg: var(--c10-accent);
+    --c10-button-bg-hover: var(--c10-accent-hover);
+    --c10-button-bg-active: var(--c10-accent-active);
+    --c10-button-text: var(--c10-accent-contrast);
+    --c10-button-border: transparent;
+    --c10-button-height: var(--c10-control-height);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--c10-space-2);
+    min-height: var(--c10-button-height);
+    padding-inline: var(--c10-space-4);
+    border: 1px solid var(--c10-button-border);
+    border-radius: var(--c10-radius-md);
+    background: var(--c10-button-bg);
+    color: var(--c10-button-text);
+    font-family: var(--c10-font-body);
+    font-size: var(--c10-font-size-md);
+    font-weight: var(--c10-font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--c10-duration-fast) var(--c10-ease-standard),
+      border-color var(--c10-duration-fast) var(--c10-ease-standard),
+      color var(--c10-duration-fast) var(--c10-ease-standard);
+  }
+
+  .c10-button:disabled,
+  .c10-button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .c10-button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--c10-button-bg-hover);
+  }
+
+  .c10-button:active:not(:disabled, [aria-disabled="true"]) {
+    background: var(--c10-button-bg-active);
+  }
+
+  .c10-button[data-size="sm"] {
+    --c10-button-height: var(--c10-control-sm);
+
+    padding-inline: var(--c10-space-3);
+  }
+
+  .c10-button[data-size="lg"] {
+    --c10-button-height: var(--c10-control-lg);
+  }
+
+  .c10-button[data-variant="secondary"] {
+    --c10-button-bg: var(--c10-bg-elevated);
+    --c10-button-bg-hover: var(--c10-bg-hover);
+    --c10-button-bg-active: var(--c10-bg-active);
+    --c10-button-text: var(--c10-text-primary);
+    --c10-button-border: var(--c10-border-default);
+  }
+
+  .c10-button[data-variant="ghost"] {
+    --c10-button-bg: transparent;
+    --c10-button-bg-hover: var(--c10-bg-hover);
+    --c10-button-bg-active: var(--c10-bg-active);
+    --c10-button-text: var(--c10-text-secondary);
+  }
+
+  .c10-button[data-variant="ai"] {
+    --c10-button-bg: var(--c10-ai-bg);
+    --c10-button-bg-hover: color-mix(in srgb, var(--c10-ai-bg), var(--c10-ai-accent) 12%);
+    --c10-button-bg-active: color-mix(in srgb, var(--c10-ai-bg), var(--c10-ai-accent) 20%);
+    --c10-button-text: var(--c10-ai-text);
+    --c10-button-border: var(--c10-ai-border);
+  }
+
+  .c10-button[data-variant="danger"] {
+    --c10-button-bg: var(--c10-error-bg);
+    --c10-button-bg-hover: color-mix(in srgb, var(--c10-error-bg), var(--c10-error-text) 12%);
+    --c10-button-bg-active: color-mix(in srgb, var(--c10-error-bg), var(--c10-error-text) 20%);
+    --c10-button-text: var(--c10-error-text);
+    --c10-button-border: var(--c10-error-text);
+  }
+
+  .c10-panel {
+    padding: var(--c10-panel-padding);
+    border: 1px solid var(--c10-border-subtle);
+    border-radius: var(--c10-panel-radius);
+    background: var(--c10-bg-surface);
+    color: var(--c10-text-primary);
+  }
+
+  .c10-panel[data-elevated] {
+    background: var(--c10-bg-elevated);
+    box-shadow: var(--c10-shadow-md);
+  }
+
+  .c10-ai-content {
+    padding: var(--c10-space-3);
+    border-inline-start: 2px solid var(--c10-ai-border);
+    border-radius: var(--c10-radius-md);
+    background: var(--c10-ai-bg);
+    color: var(--c10-ai-text);
+  }
+
+  .c10-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--c10-space-1);
+    padding: var(--c10-space-0-5) var(--c10-space-2);
+    border: 1px solid var(--c10-border-default);
+    border-radius: var(--c10-radius-full);
+    color: var(--c10-text-secondary);
+    font-size: var(--c10-font-size-xs);
+    font-weight: var(--c10-font-weight-medium);
+    letter-spacing: var(--c10-letter-spacing-wide);
+  }
+
+  .c10-badge[data-source="ai"] {
+    border-color: var(--c10-ai-border);
+    background: var(--c10-ai-bg);
+    color: var(--c10-ai-text);
+  }
+
+  .c10-badge svg {
+    width: var(--c10-icon-xs);
+    height: var(--c10-icon-xs);
+  }
+
+  .c10-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--c10-space-2);
+    min-height: var(--c10-control-lg);
+    color: var(--c10-text-primary);
+    font-family: var(--c10-font-display);
+    font-size: var(--c10-font-size-xl);
+    font-weight: var(--c10-font-weight-medium);
+    letter-spacing: var(--c10-letter-spacing-tight);
+    text-decoration: none;
+  }
+
+  .c10-logo svg {
+    width: var(--c10-icon-xl);
+    height: var(--c10-icon-xl);
+  }
+
+  .c10-theme-toggle {
+    display: inline-flex;
+    padding: var(--c10-space-0-5);
+    border: 1px solid var(--c10-border-default);
+    border-radius: var(--c10-radius-full);
+    background: var(--c10-bg-surface);
+  }
+
+  .c10-theme-toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--c10-space-1);
+    min-height: var(--c10-control-sm);
+    padding-inline: var(--c10-space-3);
+    border-radius: var(--c10-radius-full);
+    color: var(--c10-text-secondary);
+    font-size: var(--c10-font-size-sm);
+    cursor: pointer;
+  }
+
+  .c10-theme-toggle label:has(input:checked) {
+    background: var(--c10-accent);
+    color: var(--c10-accent-contrast);
+  }
+
+  .c10-theme-toggle label:has(input:focus-visible) {
+    outline: var(--c10-focus-width) solid var(--c10-focus-ring);
+    outline-offset: var(--c10-focus-offset);
+  }
+}

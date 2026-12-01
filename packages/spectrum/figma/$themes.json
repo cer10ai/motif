@@ -1,0 +1,66 @@
+[
+  {
+    "id": "dark",
+    "name": "Dark",
+    "selectedTokenSets": {
+      "core": "source",
+      "layout": "enabled",
+      "theme-dark": "enabled",
+      "theme-light": "disabled",
+      "density-compact": "disabled",
+      "density-comfortable": "disabled",
+      "density-touch": "disabled",
+      "motion-reduced": "disabled",
+      "product-motif": "disabled",
+      "product-motif-light": "disabled"
+    }
+  },
+  {
+    "id": "light",
+    "name": "Light",
+    "selectedTokenSets": {
+      "core": "source",
+      "layout": "enabled",
+      "theme-dark": "disabled",
+      "theme-light": "enabled",
+      "density-compact": "disabled",
+      "density-comfortable": "disabled",
+      "density-touch": "disabled",
+      "motion-reduced": "disabled",
+      "product-motif": "disabled",
+      "product-motif-light": "disabled"
+    }
+  },
+  {
+    "id": "motif-dark",
+    "name": "Motif Dark",
+    "selectedTokenSets": {
+      "core": "source",
+      "layout": "enabled",
+      "theme-dark": "enabled",
+      "theme-light": "disabled",
+      "density-compact": "disabled",
+      "density-comfortable": "disabled",
+      "density-touch": "disabled",
+      "motion-reduced": "disabled",
+      "product-motif": "enabled",
+      "product-motif-light": "disabled"
+    }
+  },
+  {
+    "id": "motif-light",
+    "name": "Motif Light",
+    "selectedTokenSets": {
+      "core": "source",
+      "layout": "enabled",
+      "theme-dark": "disabled",
+      "theme-light": "enabled",
+      "density-compact": "disabled",
+      "density-comfortable": "disabled",
+      "density-touch": "disabled",
+      "motion-reduced": "disabled",
+      "product-motif": "enabled",
+      "product-motif-light": "enabled"
+    }
+  }
+]

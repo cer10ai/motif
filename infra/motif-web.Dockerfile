@@ -10,7 +10,8 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter @cer10ai/motif-web...
 COPY packages/spectrum packages/spectrum
 COPY apps/motif-web apps/motif-web
-RUN pnpm --filter @cer10ai/motif-web build
+# The `...` suffix builds workspace dependencies (spectrum tokens) first.
+RUN pnpm --filter @cer10ai/motif-web... build
 
 FROM caddy:2-alpine
 COPY infra/static.Caddyfile /etc/caddy/Caddyfile

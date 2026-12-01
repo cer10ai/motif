@@ -1,3 +1,4 @@
+import { Button, Panel, ThemeToggle } from '@cer10ai/spectrum'
 import { useEffect, useState } from 'react'
 import { fetchMe, logout, type User } from './api'
 
@@ -19,25 +20,26 @@ export default function App() {
 
   return (
     <main>
-      <h1>Motif</h1>
-      {state.status === 'loading' && <p>Loading…</p>}
-      {state.status === 'error' && <p role="alert">Could not reach the server. Try again later.</p>}
-      {state.status === 'ready' && !state.user && (
-        <p>
-          {/* A full navigation, so the browser follows the identity provider redirect. */}
-          <a className="button" href="/auth/login">
-            Sign in with Google
-          </a>
-        </p>
-      )}
-      {state.status === 'ready' && state.user && (
-        <>
-          <p>Signed in as {state.user.email}</p>
-          <button type="button" onClick={onLogout}>
-            Sign out
-          </button>
-        </>
-      )}
+      <header className="app-header">
+        <h1>Motif</h1>
+        <ThemeToggle />
+      </header>
+      <Panel className="app-panel">
+        {state.status === 'loading' && <p>Loading…</p>}
+        {state.status === 'error' && <p role="alert">Could not reach the server. Try again later.</p>}
+        {state.status === 'ready' && !state.user && (
+          // A full navigation, so the browser follows the identity provider redirect.
+          <Button href="/auth/login">Sign in with Google</Button>
+        )}
+        {state.status === 'ready' && state.user && (
+          <>
+            <p>Signed in as {state.user.email}</p>
+            <Button variant="secondary" onClick={onLogout}>
+              Sign out
+            </Button>
+          </>
+        )}
+      </Panel>
     </main>
   )
 }

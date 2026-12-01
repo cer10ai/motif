@@ -11,7 +11,7 @@ Several components (apps, services, libraries) in two languages live in one repo
 
 Use **independent semantic versions per component**, driven by Conventional Commits and **Release Please** in manifest mode.
 
-- Components: `motif-web`, `motif-api`, `site`, `spectrum` (later `motif-workers`, `motif-shared`). Each has its own version, `CHANGELOG.md` and tag `<component>-v<semver>`.
+- Components: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui` (later `motif-workers`, `motif-shared`). Each has its own version, `CHANGELOG.md` and tag `<component>-v<semver>`.
 - Commits use Conventional Commits with the component as scope; a PR title check enforces it. `feat` is minor, `fix` is patch, a breaking change is minor while in `0.x` and major afterwards. Dependabot uses `fix(deps)` for runtime dependencies (they release) and `chore(deps-dev)` for development ones.
 - Release Please opens one release PR per component on `main`; merging creates the tag and GitHub Release. It does not follow the dependency graph, so the deploy step asks Nx for the deployables that depend on each released component and rebuilds them, tagging dependents that were not released themselves `<version>-<short sha>`.
 - Container images are tagged `:<version>` and `:sha-<git>`. Deployments pin a version and never use `:latest`.

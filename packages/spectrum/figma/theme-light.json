@@ -1,0 +1,227 @@
+{
+  "brand": {
+    "primary": {
+      "value": "{color.violet.700}",
+      "type": "color"
+    },
+    "hover": {
+      "value": "{color.violet.800}",
+      "type": "color"
+    },
+    "active": {
+      "value": "{color.violet.900}",
+      "type": "color"
+    },
+    "contrast": {
+      "value": "{color.neutral.0}",
+      "type": "color"
+    },
+    "mark": {
+      "background": {
+        "value": "{color.neutral.50}",
+        "type": "color"
+      },
+      "foreground": {
+        "value": "{color.neutral.950}",
+        "type": "color"
+      },
+      "aperture": {
+        "value": "{color.violet.700}",
+        "type": "color"
+      },
+      "wave": {
+        "value": "{color.teal.700}",
+        "type": "color"
+      },
+      "tagline": {
+        "value": "{color.neutral.600}",
+        "type": "color"
+      }
+    }
+  },
+  "bg": {
+    "canvas": {
+      "value": "{color.neutral.100}",
+      "type": "color"
+    },
+    "surface": {
+      "value": "{color.neutral.0}",
+      "type": "color"
+    },
+    "elevated": {
+      "value": "{color.neutral.50}",
+      "type": "color"
+    },
+    "hover": {
+      "value": "{color.neutral.200}",
+      "type": "color"
+    },
+    "active": {
+      "value": "{color.neutral.300}",
+      "type": "color"
+    },
+    "input": {
+      "value": "{color.neutral.0}",
+      "type": "color"
+    },
+    "overlay": {
+      "value": "rgba(16, 16, 22, 0.4)",
+      "type": "color"
+    }
+  },
+  "text": {
+    "primary": {
+      "value": "{color.neutral.900}",
+      "type": "color"
+    },
+    "secondary": {
+      "value": "{color.neutral.600}",
+      "type": "color"
+    },
+    "muted": {
+      "value": "{color.neutral.600}",
+      "type": "color"
+    },
+    "disabled": {
+      "value": "{color.neutral.500}",
+      "type": "color"
+    },
+    "inverse": {
+      "value": "{color.neutral.0}",
+      "type": "color"
+    }
+  },
+  "border": {
+    "subtle": {
+      "value": "{color.neutral.200}",
+      "type": "color"
+    },
+    "default": {
+      "value": "{color.neutral.300}",
+      "type": "color"
+    },
+    "strong": {
+      "value": "{color.neutral.500}",
+      "type": "color"
+    },
+    "interactive": {
+      "value": "{color.neutral.500}",
+      "type": "color"
+    }
+  },
+  "ai": {
+    "text": {
+      "value": "{color.violet.700}",
+      "type": "color"
+    },
+    "border": {
+      "value": "{color.violet.600}",
+      "type": "color"
+    },
+    "accent": {
+      "value": "{color.violet.700}",
+      "type": "color"
+    },
+    "bg": {
+      "value": "#f5f3ff",
+      "type": "color"
+    }
+  },
+  "success": {
+    "text": {
+      "value": "{color.green.700}",
+      "type": "color"
+    },
+    "bg": {
+      "value": "#f0fdf4",
+      "type": "color"
+    }
+  },
+  "warning": {
+    "text": {
+      "value": "{color.amber.800}",
+      "type": "color"
+    },
+    "bg": {
+      "value": "#fffbeb",
+      "type": "color"
+    }
+  },
+  "error": {
+    "text": {
+      "value": "{color.red.700}",
+      "type": "color"
+    },
+    "bg": {
+      "value": "#fef2f2",
+      "type": "color"
+    }
+  },
+  "info": {
+    "text": {
+      "value": "{color.blue.700}",
+      "type": "color"
+    },
+    "bg": {
+      "value": "#eff6ff",
+      "type": "color"
+    }
+  },
+  "accent": {
+    "subtle": {
+      "value": "#f5f3ff",
+      "type": "color"
+    },
+    "DEFAULT": {
+      "value": "{brand.primary}",
+      "type": "color"
+    },
+    "hover": {
+      "value": "{brand.hover}",
+      "type": "color"
+    },
+    "active": {
+      "value": "{brand.active}",
+      "type": "color"
+    },
+    "contrast": {
+      "value": "{brand.contrast}",
+      "type": "color"
+    }
+  },
+  "shadow": {
+    "sm": {
+      "value": {
+        "x": "0px",
+        "y": "1px",
+        "blur": "3px",
+        "spread": "0px",
+        "color": "rgba(0, 0, 0, 0.08)",
+        "type": "dropShadow"
+      },
+      "type": "boxShadow"
+    },
+    "md": {
+      "value": {
+        "x": "0px",
+        "y": "4px",
+        "blur": "16px",
+        "spread": "0px",
+        "color": "rgba(0, 0, 0, 0.12)",
+        "type": "dropShadow"
+      },
+      "type": "boxShadow"
+    },
+    "lg": {
+      "value": {
+        "x": "0px",
+        "y": "12px",
+        "blur": "40px",
+        "spread": "0px",
+        "color": "rgba(0, 0, 0, 0.16)",
+        "type": "dropShadow"
+      },
+      "type": "boxShadow"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "font": {
+    "$description": "Display: Space Grotesk. UI: Inter. Technical and musical data: JetBrains Mono with tabular numerals.",
+    "display": {
+      "$type": "fontFamily",
+      "$value": ["Space Grotesk Variable", "Space Grotesk", "Inter Variable", "system-ui", "sans-serif"]
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": ["Inter Variable", "Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+    }
+  },
+  "font-size": {
+    "2xs": {
+      "$type": "dimension",
+      "$value": { "value": 0.6875, "unit": "rem" }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": { "value": 0.75, "unit": "rem" }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": { "value": 0.8125, "unit": "rem" }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": { "value": 0.875, "unit": "rem" }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": { "value": 1, "unit": "rem" }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": { "value": 1.125, "unit": "rem" }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": { "value": 1.375, "unit": "rem" }
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": { "value": 1.75, "unit": "rem" }
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": { "value": 2.25, "unit": "rem" }
+    },
+    "5xl": {
+      "$type": "dimension",
+      "$value": { "value": 3, "unit": "rem" }
+    }
+  },
+  "font-weight": {
+    "normal": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "medium": {
+      "$type": "fontWeight",
+      "$value": 500
+    },
+    "semibold": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "bold": {
+      "$type": "fontWeight",
+      "$value": 700
+    }
+  },
+  "line-height": {
+    "tight": {
+      "$type": "number",
+      "$value": 1.1
+    },
+    "heading": {
+      "$type": "number",
+      "$value": 1.25
+    },
+    "normal": {
+      "$type": "number",
+      "$value": 1.5
+    },
+    "relaxed": {
+      "$type": "number",
+      "$value": 1.65
+    }
+  },
+  "letter-spacing": {
+    "tight": {
+      "$type": "number",
+      "$value": -0.025
+    },
+    "normal": {
+      "$type": "number",
+      "$value": 0
+    },
+    "wide": {
+      "$type": "number",
+      "$value": 0.04
+    }
+  }
+}
