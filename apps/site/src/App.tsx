@@ -1,4 +1,4 @@
-import { Button, Card, HeroBanner, Logo, ThemeToggle } from '@cer10ai/spectrum'
+import { Button, Card, HeroBanner } from '@cer10ai/spectrum'
 import heroBanner from '@cer10ai/spectrum/brand/marketing/hero-banner.svg'
 import { products, services, type Product } from './products'
 
