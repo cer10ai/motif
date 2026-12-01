@@ -82,6 +82,33 @@ def test_auth_disabled_in_local(make_client: Callable[..., TestClient]) -> None:
     assert client.get("/api/me").json()["sub"] == "local-dev"
 
 
+@pytest.mark.parametrize("auth_disabled", [False, True])
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("/projects?tab=audio#recent", "/projects?tab=audio#recent"),
+        ("https://evil.test", "/"),
+        ("//evil.test", "/"),
+        ("/\\evil.test", "/"),
+        ("/\t/evil.test", "/"),
+    ],
+)
+def test_login_redirect_stays_on_site(
+    make_client: Callable[..., TestClient],
+    oidc: FakeOidc,
+    auth_disabled: bool,
+    target: str,
+    expected: str,
+) -> None:
+    client = make_client(auth_disabled=auth_disabled)
+    response = client.get("/auth/login", params={"next": target})
+    if not auth_disabled:
+        oidc.claims = GOOD
+        response = client.get("/auth/callback")
+    assert response.status_code == 307
+    assert response.headers["location"] == expected
+
+
 @pytest.mark.parametrize(
     ("target", "expected"),
     [
@@ -90,6 +117,8 @@ def test_auth_disabled_in_local(make_client: Callable[..., TestClient]) -> None:
         ("https://evil.test", "/"),
         ("//evil.test", "/"),
         ("/\\evil.test", "/"),
+        ("/\t/evil.test", "/"),
+        ("/projects?tab=audio#recent", "/projects?tab=audio#recent"),
     ],
 )
 def test_safe_next(target: str | None, expected: str) -> None:

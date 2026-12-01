@@ -11,7 +11,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 - **`spectrum`**: the UX design-system package (`@cer10ai/spectrum`), consumed by `site`, `motif-web` and future apps: W3C DTCG tokens built with Style Dictionary (CSS, JSON, TypeScript, Swift, Kotlin, Tokens Studio), dark/light themes, React components (icons, inputs, dialog) and the brand kit.
 - **`motif-ui`**: Motif-specific React components (`@cer10ai/motif-ui`: transport, waveform, audio meter, piano roll) on Spectrum tokens, see [ADR-013](docs/adr/013-motif-ui-native-and-figma.md).
 
-**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
+**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M8 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
 
 ## Source of truth
 

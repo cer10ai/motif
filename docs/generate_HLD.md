@@ -125,7 +125,7 @@ Based on the above material complete the following:
    6. Testing strategy
    7. Backup/retention policy
    8. Rough monthly cost estimate
-   9. Milestone roadmap with acceptance criteria
+   9. Milestone roadmap with acceptance criteria: M0 Foundation; M1 Applications & design system (set up the site and Motif applications with Spectrum); M2 Phone melody capture; M3 Studio capture & analysis; M4 LLM agent; M5 Sheet music import; M6 Desktop companion; M7 Ableton control; M8 Generation
    10. non-goals
    11. Risks
    12. ADR index

@@ -605,24 +605,25 @@ Target: about **$25/month all-in**; do not exceed **$50** without a compelling r
 
 ## 9. Milestones
 
-Each milestone is usable on its own, so the application is useful early and grows over time. The first real use case (phone melody → sheet music/MIDI/audio) lands in M1.
+Each milestone is usable on its own, so the application is useful early and grows over time. M1 establishes the applications and shared design system; the first real use case (phone melody → sheet music/MIDI/audio) lands in M2.
 
 | # | Milestone | Acceptance criteria |
 |---|-----------|---------------------|
 | M0 | Foundation | Monorepo, CI, Docker Compose, deployed behind HTTPS, OIDC login restricted to me, installable PWA on my phone |
-| M1 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite |
-| M2 | Studio capture & analysis | Record via the Focusrite in the desktop browser (audio, plus MIDI from keys); tempo/key analysis; stem separation; WAV/MIDI export |
-| M3 | LLM agent | Chat-driven analysis and tagging that calls worker tools; budget cap and job cost log in place |
-| M4 | Sheet music import | OMR import with a review step |
-| M5 | Desktop companion | System-audio capture; exports sync to Ableton folder |
-| M6 | Ableton control | Optional live control through AbletonOSC (no Max for Live needed) |
-| M7 | Generation | Symbolic and audio generation; optional on-demand GPU, within budget |
+| M1 | Applications & design system | Set up the `site` landing page and `motif-web` application shell using the shared Spectrum design system; tokens, dark/light themes, reusable components and brand assets are integrated; responsive, accessible UI and design reference are available |
+| M2 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite |
+| M3 | Studio capture & analysis | Record via the Focusrite in the desktop browser (audio, plus MIDI from keys); tempo/key analysis; stem separation; WAV/MIDI export |
+| M4 | LLM agent | Chat-driven analysis and tagging that calls worker tools; budget cap and job cost log in place |
+| M5 | Sheet music import | OMR import with a review step |
+| M6 | Desktop companion | System-audio capture; exports sync to Ableton folder |
+| M7 | Ableton control | Optional live control through AbletonOSC (no Max for Live needed) |
+| M8 | Generation | Symbolic and audio generation; optional on-demand GPU, within budget |
 
 ## 10. Risks & Open Questions
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| **Phone limits.** No system-audio capture; iOS stops recording when the page is backgrounded or the screen locks. | Phone is for mic recording only | Wake Lock, record-then-upload, and a clear "keep screen on" prompt; verify on your phone in M1 |
+| **Phone limits.** No system-audio capture; iOS stops recording when the page is backgrounded or the screen locks. | Phone is for mic recording only | Wake Lock, record-then-upload, and a clear "keep screen on" prompt; verify on your phone in M2 |
 | **Melody transcription accuracy.** Sung pitch is imprecise; rhythm quantization can produce unreadable notation. | Wrong notes/rhythms in sheet music | Monophonic pitch tracker, tempo/key detection, adjustable quantization, and a quick edit/preview step before export |
 | **Ableton Live Lite limits.** No Max for Live; 8 tracks and 16 scenes. | No in-Live panel; few stems per project | File-based import and Remote Script control work in Lite; upgrade only if the limits block you |
 | **Ableton has no cloud API** | Integration is local only | Download first, then a desktop companion |
@@ -632,7 +633,7 @@ Each milestone is usable on its own, so the application is useful early and grow
 | **OMR accuracy** on photos and complex scores | Wrong notation | Review/edit step before export |
 | **Internet-exposed personal server** | Compromise | Allowlisted login, HTTPS, rate limits, sandboxed workers, automatic updates |
 
-Open questions: which VPS size handles Demucs acceptably; which LLM provider is cheapest at acceptable tool-calling quality; whether to use a Remote Script bridge on your Live 12 Lite install (verify before M6).
+Open questions: which VPS size handles Demucs acceptably; which LLM provider is cheapest at acceptable tool-calling quality; whether to use a Remote Script bridge on your Live 12 Lite install (verify before M7).
 
 ## 11. ADR Index
 
