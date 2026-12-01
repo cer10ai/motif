@@ -1,8 +1,34 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Button, Logo, Panel, ProvenanceBadge, cssVar } from '.'
+import { Button, Card, HeroBanner, Logo, Panel, ProvenanceBadge, cssVar } from '.'
 
 afterEach(cleanup)
+
+describe('HeroBanner', () => {
+  it('gives image-based artwork an accessible heading and description', () => {
+    const { container } = render(
+      <HeroBanner title="Create" description="Tools for creative work" imageSrc="/hero.svg" imageWidth={1440} imageHeight={640} />,
+    )
+    expect(screen.getByRole('region', { name: 'Create' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create' })).toBeInTheDocument()
+    expect(screen.getByText('Tools for creative work')).toBeInTheDocument()
+    expect(container.querySelector('img')).toHaveAttribute('src', '/hero.svg')
+    expect(container.querySelector('img')).toHaveAttribute('alt', '')
+  })
+})
+
+describe('Card', () => {
+  it('labels its region and preserves content and navigation anchors', () => {
+    render(
+      <Card id="products" title="Products" icon="monitor">
+        <Button href="/products">Browse products</Button>
+      </Card>,
+    )
+    expect(screen.getByRole('region', { name: 'Products' })).toHaveAttribute('id', 'products')
+    expect(screen.getByRole('heading', { level: 2, name: 'Products' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Browse products' })).toHaveAttribute('href', '/products')
+  })
+})
 
 describe('Button', () => {
   it('renders a link when href is set', () => {
