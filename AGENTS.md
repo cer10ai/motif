@@ -8,9 +8,10 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 - **Motif** (`motif`, deployed to `motif.cer10.ai`) is the first product: a **personal-use**, hosted web app (installable PWA, used from a phone and a desktop browser) that combines AI with DAWs (Ableton Live) for music creation, analysis and experimentation. The key use case is: record a melody on the phone → transcribe → export MIDI, audio and PDF sheet music → import into Ableton later from the desktop.
 - **`site`**: React app for `cer10.ai`, the organization landing page (icon, navigation, hero banner, links to products and services such as `motif.cer10.ai`). Minimal scaffold.
-- **`spectrum`**: the UX design-system package (`@cer10ai/spectrum`) with brand assets, consumed by `site`, `motif-web` and future apps. Minimal scaffold (CSS tokens, `Button`, `Logo`).
+- **`spectrum`**: the UX design-system package (`@cer10ai/spectrum`), consumed by `site`, `motif-web` and future apps: W3C DTCG tokens built with Style Dictionary (CSS, JSON, TypeScript, Swift, Kotlin, Tokens Studio), dark/light themes, React components (icons, inputs, dialog) and the brand kit.
+- **`motif-ui`**: Motif-specific React components (`@cer10ai/motif-ui`: transport, waveform, audio meter, piano roll) on Spectrum tokens, see [ADR-013](docs/adr/013-motif-ui-native-and-figma.md).
 
-**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M7 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
+**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M8 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
 
 ## Source of truth
 
@@ -47,7 +48,7 @@ Apply these to every new package, service, folder, image and doc. Full detail in
 
 ## Layout
 
-Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `apps/site/`, `services/motif-api/`, `packages/spectrum/`, `infra/`, `scripts/ci/`, `docs/`. Items marked *(planned)* must not be created until asked.
+Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `apps/site/`, `services/motif-api/`, `packages/spectrum/`, `packages/motif-ui/`, `infra/`, `scripts/ci/`, `docs/`. Items marked *(planned)* must not be created until asked.
 
 ```text
 apps/motif-web/         Motif React + TS PWA              → motif.cer10.ai
@@ -55,7 +56,8 @@ apps/motif-companion/   Motif Tauri desktop companion (planned, later)
 apps/site/              cer10.ai landing page             → cer10.ai
 services/motif-api/     FastAPI
 services/motif-workers/ audio/ML tools, one module per tool (planned)
-packages/spectrum/      UX design system + brand assets (consumed as source, not built)
+packages/spectrum/      design tokens (tokens/, built by build/ with Style Dictionary into dist/ and figma/), components (src/), brand kit (brand/)
+packages/motif-ui/      Motif UI components (transport, waveform, meter, piano roll) on Spectrum tokens
 packages/motif-shared/  OpenAPI-generated client, job schemas (planned)
 infra/                  docker-compose, Caddyfile (proxy), static.Caddyfile (web apps), Dockerfiles, deploy.sh
 scripts/ci/             CI helpers (deploy-plan.mjs) with node:test tests
@@ -68,7 +70,7 @@ Tooling: pnpm workspaces (TypeScript), `uv` (Python), Nx (task graph, affected b
 ## Monorepo workflow (see HLD section 5)
 
 - **Branches:** feature PRs squash into `develop`; `develop` merges into `main` with a merge commit. Only `main` deploys, and only to production. `develop` publishes `sha-<git>` images and does not deploy. PR titles must be Conventional Commits (checked by CI).
-- **Affected only:** CI runs lint, type-check, test and build for changed projects and their dependents (`nx affected`); a single `ci-gate` job is the required check. A `spectrum` change rebuilds `site` and `motif-web`; `infra/` is a project every deployable depends on.
+- **Affected only:** CI runs lint, type-check, test and build for changed projects and their dependents (`nx affected`); a single `ci-gate` job is the required check. A `spectrum` change rebuilds `site` and `motif-web`; `infra/` is a project every deployable depends on. `lint`, `typecheck` and `test` depend on `^build`, so `spectrum`'s generated `dist/` exists before its dependents are checked.
 - **Nx projects:** JS projects get targets from `package.json` scripts and are named/tagged under `nx` in `package.json` (`deployable` tag = ships as an image). The Python project uses `project.json`. A new component needs: Nx name/tags, an entry in `release-please-config.json` and `.release-please-manifest.json`, and (if deployable) `infra/<name>.Dockerfile`, a Compose service with a `<NAME>_TAG` variable, and a proxy route.
 - **Versions:** independent semver per component via Release Please; images are tagged `:<version>` and `:sha-<git>`, never deployed as `:latest`.
 - **Deploys:** only deployables (apps, services) ship. Libraries (`spectrum`, later `motif-shared`) ship through their dependents. Each service has its own version variable (`MOTIF_API_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) in `versions.env` on the server, managed by `infra/deploy.sh`; rollback restores the previous file. Infra-only changes deploy through a manual Release workflow run with `all`.
@@ -80,8 +82,9 @@ Run from the repo root (Nx runs JS and Python projects and caches results):
 
 - `pnpm install`; `uv sync` in `services/motif-api/` for the Python environment
 - `pnpm run check` runs lint, type-check, test and build for every project; `pnpm run affected` only for what changed vs the base branch
-- Single targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; one project: `pnpm exec nx run motif-api:test` (names: `motif-web`, `motif-api`, `site`, `spectrum`)
+- Single targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; one project: `pnpm exec nx run motif-api:test` (names: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui`)
 - `pnpm run test:ci-scripts` runs the CI helper tests
+- Design tokens: `pnpm --filter @cer10ai/spectrum build` regenerates `packages/spectrum/dist/` (git-ignored) and `packages/spectrum/figma/` (committed; required before running app tooling directly, and run for you by `pnpm dev` in an app and by Nx); `pnpm --filter @cer10ai/spectrum dev` rebuilds on token changes
 - TypeScript is pinned to 6.x because typescript-eslint does not support 7.x yet; revisit when it does.
 
 Python API (run in `services/motif-api/`):
@@ -92,7 +95,7 @@ Python API (run in `services/motif-api/`):
 Frontends (from the repo root):
 
 - Motif: `pnpm --filter @cer10ai/motif-web dev` (port 5173; proxies `/api` and `/auth` to `localhost:8000`)
-- Landing page: `pnpm --filter @cer10ai/site dev` (port 5174)
+- Landing page: `pnpm --filter @cer10ai/site dev` (port 5174; the token and component reference is at `/design/`)
 
 Stack (from `infra/`): copy `.env.example` to `.env.local` (set `APP_ENV=local`, `BASE_URL=http://motif.localhost:8080`, `HTTP_PORT=8080`, `AUTH_DISABLED=true`), then
 `ENV_FILE=.env.local docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.local up --build`.
@@ -118,10 +121,24 @@ Run the smallest relevant lint/test command after a change, and the full set bef
 - Record locally, then upload. Use the Screen Wake Lock API during phone recording. Accept any browser recording container (the server re-encodes with `ffmpeg`).
 - No system-audio capture on the phone. Hide or explain unavailable options instead of failing.
 
+## Design system rules
+
+Spectrum is `packages/spectrum`; read its [README](packages/spectrum/README.md) before changing tokens or components.
+
+- **Tokens are the source of truth.** Edit the DTCG files in `packages/spectrum/tokens/` (`core/`, `semantic/`, `products/<product>/`), never `dist/` and never hard-coded values in components or apps. Use `$type`/`$value`, keep references (`{color.teal.300}`) instead of copies, and keep `dark` and `light` defining the same paths (a test enforces it). Org-level tokens become `--c10-*`; a product's own tokens (`motif.*`) become `--motif-*`.
+- **Product-specific components live in the product's UI package** (`packages/motif-ui` for Motif), org-level ones in `spectrum`. Reuse `Icon` and the input components instead of new SVG or raw controls; add icons in `packages/spectrum/src/icons/paths.ts`.
+- **Generated outputs:** `packages/spectrum/figma/` is generated and committed (run the spectrum build and commit it; CI fails on drift). `dist/swift` and `dist/kotlin` are generated, not committed.
+- **Components consume tokens only.** No hex, `rgb()` or named colors in CSS (Stylelint enforces it, along with unknown `--c10-*`/`--motif-*` references). Components are `c10-*` classes with `data-*` variants and never reference a product or a theme.
+- **Products scope with `data-product`**, themes with `data-theme` (unset = follow the system), density with `data-density`. Put product and theme attributes on the same element or the product inside the theme.
+- **Accessibility:** WCAG 2.2 AA. New themed text, status, focus or border pairs must be added to the contrast tests in `packages/spectrum/src/tokens.test.ts`. AI-generated content always gets a provenance label or icon, never color alone. Respect `prefers-reduced-motion` and the touch target sizes.
+- **Brand assets** come from `packages/spectrum/brand/` (import as `@cer10ai/spectrum/brand/...`); do not copy them into apps. Favicons, theme colors and PWA icons are injected by the `@cer10ai/spectrum/vite` plugin.
+- **Fonts** are self-hosted through `@cer10ai/spectrum/fonts.css`; do not add third-party font or CSS CDNs (the CSP is `default-src 'self'`; no inline scripts).
+- Adding a new product palette means a new `tokens/products/<name>/` folder and an entry in `products` in `packages/spectrum/build/config.mjs`; ask first (see Boundaries).
+
 ## Code conventions
 
 - **Python:** 3.12+, type hints everywhere, `ruff` for lint and format, Pydantic models for API and job schemas, `pytest`.
-- **TypeScript:** `strict` mode, no `any` without a comment, ESLint and Prettier, Vitest for unit tests, Playwright for end-to-end.
+- **TypeScript:** `strict` mode, no `any` without a comment, ESLint and Prettier, Vitest for unit tests, Playwright for end-to-end. CSS: Stylelint with the shared `@cer10ai/spectrum/stylelint` config (`pnpm lint`).
 - Keep modules small and typed. Prefer clear names over comments. Comment only non-obvious decisions.
 - Prefer small, reviewable changes: one vertical slice at a time, each usable end to end.
 - Do not add dependencies without a reason. Prefer the standard library or an existing dependency first.
@@ -133,6 +150,7 @@ Run the smallest relevant lint/test command after a change, and the full set bef
 - API contract tests from the OpenAPI spec, including auth and `user_id` scoping.
 - Mock the LLM, IDP and any third-party service in CI. Never call paid APIs from automated tests.
 - Fixtures must be self-made or CC0. The repository is public.
+- Design system: token structure, theme parity, WCAG contrast and components are tested in `packages/spectrum` (`pnpm exec nx run spectrum:test`).
 
 ## Security & privacy
 
@@ -154,8 +172,8 @@ Target about $25/month all-in; do not exceed $50 without a compelling reason. Fe
 - Keep commands and layout in this file accurate.
 
 **Ask first**
-- Changing a stack choice, provider, public API contract or data model.
-- Adding a new package, app or service (including `site` and `spectrum`), a large dependency, a new service to the Compose stack, or anything that raises monthly cost.
+- Changing a stack choice, provider, public API contract or data model, or renaming public design tokens (`--c10-*`, `--motif-*`) or the token architecture.
+- Adding a new package, app or service (including `site`, `spectrum` and `motif-ui`), a large dependency, a new service to the Compose stack, or anything that raises monthly cost.
 - Enabling any connector to a third-party content service.
 
 **Never**

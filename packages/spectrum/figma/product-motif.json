@@ -1,0 +1,256 @@
+{
+  "accent": {
+    "subtle": {
+      "value": "#14332f",
+      "type": "color"
+    },
+    "DEFAULT": {
+      "value": "{color.teal.300}",
+      "type": "color"
+    },
+    "hover": {
+      "value": "{color.teal.200}",
+      "type": "color"
+    },
+    "active": {
+      "value": "{color.teal.400}",
+      "type": "color"
+    },
+    "contrast": {
+      "value": "{color.neutral.950}",
+      "type": "color"
+    }
+  },
+  "motif": {
+    "track": {
+      "height": {
+        "sm": {
+          "value": "32px",
+          "type": "sizing"
+        },
+        "md": {
+          "value": "48px",
+          "type": "sizing"
+        },
+        "lg": {
+          "value": "80px",
+          "type": "sizing"
+        }
+      },
+      "drums": {
+        "value": "{color.amber.400}",
+        "type": "color"
+      },
+      "bass": {
+        "value": "{color.indigo.400}",
+        "type": "color"
+      },
+      "piano": {
+        "value": "{color.teal.300}",
+        "type": "color"
+      },
+      "guitar": {
+        "value": "{color.rose.400}",
+        "type": "color"
+      },
+      "vocals": {
+        "value": "{color.coral.400}",
+        "type": "color"
+      },
+      "synth": {
+        "value": "{color.violet.400}",
+        "type": "color"
+      },
+      "strings": {
+        "value": "{color.blue.400}",
+        "type": "color"
+      },
+      "other": {
+        "value": "{color.neutral.400}",
+        "type": "color"
+      }
+    },
+    "transport": {
+      "height": {
+        "value": "56px",
+        "type": "sizing"
+      },
+      "play": {
+        "value": "{accent.DEFAULT}",
+        "type": "color"
+      },
+      "stop": {
+        "value": "{text.primary}",
+        "type": "color"
+      },
+      "loop": {
+        "value": "{accent.DEFAULT}",
+        "type": "color"
+      },
+      "inactive": {
+        "value": "{text.muted}",
+        "type": "color"
+      },
+      "record": {
+        "value": "{color.red.500}",
+        "type": "color"
+      }
+    },
+    "timeline": {
+      "ruler": {
+        "height": {
+          "value": "32px",
+          "type": "sizing"
+        }
+      },
+      "bg": {
+        "value": "{bg.canvas}",
+        "type": "color"
+      }
+    },
+    "sidebar": {
+      "width": {
+        "value": "240px",
+        "type": "sizing"
+      }
+    },
+    "inspector": {
+      "width": {
+        "value": "320px",
+        "type": "sizing"
+      }
+    },
+    "harmony": {
+      "tonic": {
+        "value": "{color.teal.300}",
+        "type": "color"
+      },
+      "predominant": {
+        "value": "{color.indigo.400}",
+        "type": "color"
+      },
+      "dominant": {
+        "value": "{color.amber.400}",
+        "type": "color"
+      },
+      "secondary": {
+        "value": "{color.rose.400}",
+        "type": "color"
+      },
+      "modal": {
+        "value": "{color.violet.400}",
+        "type": "color"
+      },
+      "other": {
+        "value": "{color.neutral.400}",
+        "type": "color"
+      }
+    },
+    "node": {
+      "original": {
+        "value": "{color.teal.300}",
+        "type": "color"
+      },
+      "harmony": {
+        "value": "{color.indigo.400}",
+        "type": "color"
+      },
+      "variation": {
+        "value": "{color.rose.400}",
+        "type": "color"
+      },
+      "rhythm": {
+        "value": "{color.amber.400}",
+        "type": "color"
+      },
+      "ai": {
+        "value": "{color.violet.400}",
+        "type": "color"
+      },
+      "note": {
+        "value": "{color.blue.400}",
+        "type": "color"
+      }
+    },
+    "meter": {
+      "inactive": {
+        "value": "{bg.elevated}",
+        "type": "color"
+      },
+      "low": {
+        "value": "{color.green.400}",
+        "type": "color"
+      },
+      "high": {
+        "value": "{color.amber.400}",
+        "type": "color"
+      },
+      "clip": {
+        "value": "{color.red.500}",
+        "type": "color"
+      }
+    },
+    "waveform": {
+      "DEFAULT": {
+        "value": "{accent.DEFAULT}",
+        "type": "color"
+      },
+      "inactive": {
+        "value": "{text.muted}",
+        "type": "color"
+      },
+      "selection": {
+        "value": "{accent.subtle}",
+        "type": "color"
+      },
+      "ai": {
+        "value": "{ai.accent}",
+        "type": "color"
+      }
+    },
+    "grid": {
+      "major": {
+        "value": "{border.strong}",
+        "type": "color"
+      },
+      "minor": {
+        "value": "{border.subtle}",
+        "type": "color"
+      }
+    },
+    "playhead": {
+      "value": "{text.primary}",
+      "type": "color"
+    },
+    "loop": {
+      "region": {
+        "value": "{accent.subtle}",
+        "type": "color"
+      }
+    },
+    "note": {
+      "default": {
+        "value": "{accent.DEFAULT}",
+        "type": "color"
+      },
+      "selected": {
+        "value": "{accent.hover}",
+        "type": "color"
+      },
+      "ai": {
+        "value": "{ai.accent}",
+        "type": "color"
+      }
+    },
+    "piano": {
+      "white": {
+        "value": "{color.neutral.100}",
+        "type": "color"
+      },
+      "black": {
+        "value": "{color.neutral.900}",
+        "type": "color"
+      }
+    }
+  }
+}

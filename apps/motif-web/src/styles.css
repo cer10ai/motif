@@ -1,32 +1,25 @@
-:root {
-  font-family: var(--spectrum-font-sans);
-  background: var(--spectrum-color-bg);
-  color: var(--spectrum-color-text);
-}
-
-body {
-  margin: 0;
-  min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-}
-
 main {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: var(--c10-space-8) var(--c10-space-4);
 }
 
-button,
-.button {
-  display: inline-block;
-  min-height: 44px;
-  padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: var(--spectrum-radius);
-  background: var(--spectrum-color-accent);
-  color: var(--spectrum-color-accent-contrast);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--c10-space-4);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: var(--c10-font-size-4xl);
+  letter-spacing: var(--c10-letter-spacing-tight);
+}
+
+.app-panel {
+  display: grid;
+  gap: var(--c10-space-4);
+  justify-items: start;
+  margin-top: var(--c10-space-6);
 }

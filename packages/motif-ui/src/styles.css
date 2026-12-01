@@ -1,0 +1,191 @@
+@layer c10.components {
+  .c10-transport {
+    display: flex;
+    align-items: center;
+    gap: var(--c10-space-2);
+    min-height: var(--motif-transport-height);
+    padding-inline: var(--c10-space-4);
+    border: 1px solid var(--c10-border-subtle);
+    border-radius: var(--c10-radius-lg);
+    background: var(--c10-bg-surface);
+  }
+
+  .c10-transport button {
+    display: inline-grid;
+    place-items: center;
+    width: var(--c10-control-height);
+    height: var(--c10-control-height);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--c10-radius-md);
+    background: transparent;
+    color: var(--motif-transport-inactive);
+    cursor: pointer;
+    transition: background-color var(--c10-duration-fast) var(--c10-ease-standard);
+  }
+
+  .c10-transport button:hover {
+    background: var(--c10-bg-hover);
+  }
+
+  .c10-transport button svg {
+    width: var(--c10-icon-md);
+    height: var(--c10-icon-md);
+  }
+
+  .c10-transport button[data-action="play"][aria-pressed="true"] {
+    color: var(--motif-transport-play);
+  }
+
+  .c10-transport button[data-action="stop"] {
+    color: var(--motif-transport-stop);
+  }
+
+  .c10-transport button[data-action="loop"][aria-pressed="true"] {
+    color: var(--motif-transport-loop);
+  }
+
+  .c10-transport button[data-action="record"][aria-pressed="true"] {
+    color: var(--motif-transport-record);
+  }
+
+  .c10-transport output {
+    margin-inline-start: auto;
+    color: var(--c10-text-secondary);
+    font-family: var(--c10-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c10-waveform {
+    display: block;
+    width: 100%;
+    height: var(--motif-track-height-lg);
+    border-radius: var(--c10-radius-md);
+    background: var(--motif-timeline-bg);
+    color: var(--motif-waveform);
+  }
+
+  .c10-waveform[data-source="ai"] {
+    color: var(--motif-waveform-ai);
+  }
+
+  .c10-waveform [data-part="playhead"] {
+    stroke: var(--motif-playhead);
+  }
+
+  .c10-meter {
+    --c10-meter-level: 0;
+
+    display: block;
+    width: var(--c10-space-2);
+    height: var(--motif-track-height-lg);
+    overflow: hidden;
+    border-radius: var(--c10-radius-xs);
+    background: var(--motif-meter-inactive);
+  }
+
+  .c10-meter[data-orientation="horizontal"] {
+    width: 100%;
+    height: var(--c10-space-2);
+  }
+
+  .c10-meter > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--motif-meter-low);
+    transform-origin: bottom;
+    transform: scaleY(var(--c10-meter-level));
+  }
+
+  .c10-meter[data-orientation="horizontal"] > span {
+    transform-origin: left;
+    transform: scaleX(var(--c10-meter-level));
+  }
+
+  .c10-meter[data-zone="high"] > span {
+    background: var(--motif-meter-high);
+  }
+
+  .c10-meter[data-zone="clip"] > span {
+    background: var(--motif-meter-clip);
+  }
+}
+
+@layer c10.components {
+  .c10-transport button[data-action="record"] svg {
+    fill: currentcolor;
+  }
+
+  .c10-pianoroll {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--c10-radius-md);
+    background: var(--motif-timeline-bg);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .c10-pianoroll-row {
+    fill: var(--motif-timeline-bg);
+  }
+
+  .c10-pianoroll-row[data-black] {
+    fill: var(--c10-bg-surface);
+  }
+
+  .c10-pianoroll-key {
+    fill: var(--motif-piano-white);
+    stroke: var(--motif-grid-minor);
+    stroke-width: 0.5;
+  }
+
+  .c10-pianoroll-key[data-black] {
+    fill: var(--motif-piano-black);
+  }
+
+  .c10-pianoroll-label {
+    fill: var(--c10-text-secondary);
+    font-family: var(--c10-font-mono);
+    font-size: 8px;
+  }
+
+  .c10-pianoroll-key + .c10-pianoroll-label {
+    fill: var(--motif-piano-black);
+  }
+
+  .c10-pianoroll-grid {
+    stroke: var(--motif-grid-minor);
+    stroke-width: 0.5;
+  }
+
+  .c10-pianoroll-grid[data-bar] {
+    stroke: var(--motif-grid-major);
+  }
+
+  .c10-pianoroll-note {
+    fill: var(--motif-note-default);
+    cursor: pointer;
+  }
+
+  .c10-pianoroll-note[data-source="ai"] {
+    fill: var(--motif-note-ai);
+  }
+
+  .c10-pianoroll-note[data-selected] {
+    fill: var(--motif-note-selected);
+    stroke: var(--c10-text-primary);
+    stroke-width: 1.5;
+  }
+
+  .c10-pianoroll-note:focus-visible {
+    outline: var(--c10-focus-width) solid var(--c10-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .c10-pianoroll-playhead {
+    stroke: var(--motif-playhead);
+    stroke-width: 1.5;
+  }
+}

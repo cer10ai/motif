@@ -1,4 +1,5 @@
 from typing import Any
+from urllib.parse import urlparse, urlsplit
 
 from authlib.integrations.starlette_client import OAuth
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -18,9 +19,28 @@ class User(BaseModel):
 
 def safe_next(target: str | None) -> str:
     """Only allow same-site relative redirects."""
-    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
-        return target
-    return "/"
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return "/"
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc:
+        return "/"
+    return target
+
+
+def safe_next2(target: str | None) -> str:
+    """Only allow same-site relative redirects."""
+    if not target:
+        return "/"
+    candidate = target.strip()
+    if not candidate:
+        return "/"
+    normalized = candidate.replace("\\", "/")
+    parsed = urlparse(normalized)
+    if parsed.scheme or parsed.netloc:
+        return "/"
+    if not normalized.startswith("/") or normalized.startswith("//"):
+        return "/"
+    return normalized
 
 
 def build_oauth(settings: Settings) -> OAuth:

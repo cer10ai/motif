@@ -1,0 +1,136 @@
+section {
+  margin-block: var(--c10-space-12);
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: var(--c10-space-6);
+  block-size: var(--c10-space-6);
+  border: 1px solid var(--c10-border-default);
+  border-radius: var(--c10-radius-sm);
+  vertical-align: middle;
+}
+
+.scale ol,
+.chips,
+.radii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--c10-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.scale li,
+.chips li,
+.radii li {
+  display: grid;
+  gap: var(--c10-space-1);
+  justify-items: center;
+  font-size: var(--c10-font-size-xs);
+}
+
+.chips li {
+  grid-auto-flow: column;
+  align-items: center;
+}
+
+table {
+  inline-size: 100%;
+  margin-block: var(--c10-space-4);
+  border-collapse: collapse;
+  font-size: var(--c10-font-size-sm);
+}
+
+caption {
+  padding-block: var(--c10-space-2);
+  font-weight: var(--c10-font-weight-semibold);
+  text-align: start;
+}
+
+th,
+td {
+  padding: var(--c10-space-2);
+  border-block-end: 1px solid var(--c10-border-subtle);
+  text-align: start;
+}
+
+td .swatch {
+  margin-inline-end: var(--c10-space-2);
+}
+
+.sample {
+  margin-block: var(--c10-space-2);
+}
+
+.sample .c10-data {
+  display: inline-block;
+  min-inline-size: 16ch;
+  color: var(--c10-text-secondary);
+  font-size: var(--c10-font-size-xs);
+}
+
+.bars {
+  display: grid;
+  gap: var(--c10-space-1);
+}
+
+.bars > div {
+  display: grid;
+  grid-template-columns: 14ch 1fr;
+  align-items: center;
+  font-size: var(--c10-font-size-xs);
+}
+
+.bar {
+  block-size: var(--c10-space-2);
+  background: var(--c10-accent);
+}
+
+.radius {
+  inline-size: var(--c10-control-xl);
+  block-size: var(--c10-control-xl);
+  border: 2px solid var(--c10-accent);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--c10-space-3);
+  align-items: center;
+  margin-block: var(--c10-space-4);
+}
+
+.motif-demo {
+  display: grid;
+  gap: var(--c10-space-4);
+  margin-block-start: var(--c10-space-4);
+}
+
+.motif-demo .row > :first-child {
+  flex: 1;
+}
+
+.icons {
+  display: grid;
+  gap: var(--c10-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.icons li {
+  display: grid;
+  gap: var(--c10-space-1);
+  justify-items: center;
+  padding: var(--c10-space-3);
+  border: 1px solid var(--c10-border-subtle);
+  border-radius: var(--c10-radius-md);
+  font-size: var(--c10-font-size-xs);
+}
+
+.form {
+  display: grid;
+  gap: var(--c10-space-4);
+  max-inline-size: 24rem;
+}

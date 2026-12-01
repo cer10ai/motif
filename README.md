@@ -1,12 +1,20 @@
 # Studio
 
+[![CI](https://github.com/cer10ai/studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cer10ai/studio/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/cer10ai/studio/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/cer10ai/studio/actions/workflows/codeql.yml)
+[![Latest release](https://img.shields.io/github/v/release/cer10ai/studio?label=latest%20release)](https://github.com/cer10ai/studio/releases)
+[![License: MIT](https://img.shields.io/github/license/cer10ai/studio)](LICENSE)
+
+![cer10.ai — Explore. Discover. Create.](packages/spectrum/brand/exports/github-social-preview.png)
+
 *Studio is the monorepo of cer10 (`cer10.ai`, `cer10.dev`): its products, the organization landing site and the shared design system.*
 
 | Unit | What it is | Where | Status |
 |------|-----------|-------|--------|
 | **Motif** | AI + DAW application for music creation, analysis and experimentation. Personal-use, hosted PWA | `motif.cer10.ai` | M0 scaffolded |
 | **site** | React landing page for the organization: icon, navigation, hero banner, links to products and services | `cer10.ai` | minimal scaffold |
-| **spectrum** | UX design system and brand assets, shared by the frontends | `@cer10ai/spectrum` (library, not deployed) | minimal scaffold |
+| **motif-ui** | Motif components: transport, waveform, meter, piano roll | `@cer10ai/motif-ui` (library, not deployed) | implemented |
+| **spectrum** | Design system: DTCG tokens (Style Dictionary → CSS, TS, Swift, Kotlin, Figma), themes, icons, inputs, dialog, brand kit; shared by the frontends | `@cer10ai/spectrum` (library, not deployed) | implemented; reference at `cer10.ai/design/` |
 
 Design: [docs/HLD.md](docs/HLD.md) (Motif architecture, plus monorepo, caching, releases and deployment). Decisions: [docs/adr/](docs/adr). Agent guidance: [AGENTS.md](AGENTS.md).
 
@@ -17,7 +25,8 @@ Design: [docs/HLD.md](docs/HLD.md) (Motif architecture, plus monorepo, caching, 
 | `apps/motif-web/` | Motif React + TypeScript PWA (Vite), `@cer10ai/motif-web` |
 | `apps/site/` | `cer10.ai` landing page (Vite + React), `@cer10ai/site` |
 | `services/motif-api/` | FastAPI API with OIDC login (uv), `cer10ai-motif-api` |
-| `packages/spectrum/` | Design system and brand assets, `@cer10ai/spectrum` |
+| `packages/motif-ui/` | Motif UI components, `@cer10ai/motif-ui` |
+| `packages/spectrum/` | Design tokens, components and brand kit, `@cer10ai/spectrum` ([README](packages/spectrum/README.md)) |
 | `infra/` | Dockerfiles, Caddyfiles (shared proxy, static apps), Docker Compose, `deploy.sh` |
 | `scripts/ci/` | CI helpers (deploy planning) |
 | `docs/` | HLD, ADRs, runbooks |
@@ -34,8 +43,11 @@ cd services/motif-api && AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.mai
 # Motif web (http://localhost:5173, proxies /api and /auth to the API)
 pnpm --filter @cer10ai/motif-web dev
 
-# Landing page (http://localhost:5174)
+# Landing page (http://localhost:5174; design reference at /design/)
 pnpm --filter @cer10ai/site dev
+
+# Design tokens: regenerate packages/spectrum/dist (app dev scripts and Nx do this for you)
+pnpm --filter @cer10ai/spectrum build
 ```
 
 Checks (Nx runs JavaScript and Python projects and caches results): `pnpm run check` runs lint, type-check, test and build everywhere; `pnpm run affected` only for what changed. CI runs the affected set. Individual targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
@@ -44,7 +56,7 @@ Full stack in Docker (landing page at `http://localhost:8080`, Motif at `http://
 
 ## Monorepo workflow
 
-Decisions: HLD ([section 5](docs/HLD.md#5-repository-cicd--development-workflow)) and ADRs [008](docs/adr/008-studio-monorepo.md) to [011](docs/adr/011-deploy-pipeline-and-shared-proxy.md).
+Decisions: HLD ([section 5](docs/HLD.md#5-repository-cicd--development-workflow)) and ADRs [008](docs/adr/008-studio-monorepo.md) to [012](docs/adr/012-spectrum-design-tokens.md).
 
 | Topic | Approach |
 |-------|----------|

@@ -1,0 +1,220 @@
+{
+  "accent": {
+    "$root": {
+      "$type": "color",
+      "$value": "{color.teal.300}"
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "{color.teal.200}"
+    },
+    "active": {
+      "$type": "color",
+      "$value": "{color.teal.400}"
+    },
+    "contrast": {
+      "$type": "color",
+      "$value": "{color.neutral.950}"
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [0.0784, 0.2, 0.1843], "hex": "#14332f" }
+    }
+  },
+  "motif": {
+    "track": {
+      "drums": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      },
+      "bass": {
+        "$type": "color",
+        "$value": "{color.indigo.400}"
+      },
+      "piano": {
+        "$type": "color",
+        "$value": "{color.teal.300}"
+      },
+      "guitar": {
+        "$type": "color",
+        "$value": "{color.rose.400}"
+      },
+      "vocals": {
+        "$type": "color",
+        "$value": "{color.coral.400}"
+      },
+      "synth": {
+        "$type": "color",
+        "$value": "{color.violet.400}"
+      },
+      "strings": {
+        "$type": "color",
+        "$value": "{color.blue.400}"
+      },
+      "other": {
+        "$type": "color",
+        "$value": "{color.neutral.400}"
+      }
+    },
+    "harmony": {
+      "tonic": {
+        "$type": "color",
+        "$value": "{color.teal.300}"
+      },
+      "predominant": {
+        "$type": "color",
+        "$value": "{color.indigo.400}"
+      },
+      "dominant": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.rose.400}"
+      },
+      "modal": {
+        "$type": "color",
+        "$value": "{color.violet.400}"
+      },
+      "other": {
+        "$type": "color",
+        "$value": "{color.neutral.400}"
+      }
+    },
+    "node": {
+      "original": {
+        "$type": "color",
+        "$value": "{color.teal.300}"
+      },
+      "harmony": {
+        "$type": "color",
+        "$value": "{color.indigo.400}"
+      },
+      "variation": {
+        "$type": "color",
+        "$value": "{color.rose.400}"
+      },
+      "rhythm": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      },
+      "ai": {
+        "$type": "color",
+        "$value": "{color.violet.400}"
+      },
+      "note": {
+        "$type": "color",
+        "$value": "{color.blue.400}"
+      }
+    },
+    "transport": {
+      "play": {
+        "$type": "color",
+        "$value": "{accent.$root}"
+      },
+      "stop": {
+        "$type": "color",
+        "$value": "{text.primary}"
+      },
+      "loop": {
+        "$type": "color",
+        "$value": "{accent.$root}"
+      },
+      "inactive": {
+        "$type": "color",
+        "$value": "{text.muted}"
+      },
+      "record": {
+        "$type": "color",
+        "$value": "{color.red.500}"
+      }
+    },
+    "meter": {
+      "inactive": {
+        "$type": "color",
+        "$value": "{bg.elevated}"
+      },
+      "low": {
+        "$type": "color",
+        "$value": "{color.green.400}"
+      },
+      "high": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      },
+      "clip": {
+        "$type": "color",
+        "$value": "{color.red.500}"
+      }
+    },
+    "waveform": {
+      "$root": {
+        "$type": "color",
+        "$value": "{accent.$root}"
+      },
+      "inactive": {
+        "$type": "color",
+        "$value": "{text.muted}"
+      },
+      "selection": {
+        "$type": "color",
+        "$value": "{accent.subtle}"
+      },
+      "ai": {
+        "$type": "color",
+        "$value": "{ai.accent}"
+      }
+    },
+    "timeline": {
+      "bg": {
+        "$type": "color",
+        "$value": "{bg.canvas}"
+      }
+    },
+    "grid": {
+      "major": {
+        "$type": "color",
+        "$value": "{border.strong}"
+      },
+      "minor": {
+        "$type": "color",
+        "$value": "{border.subtle}"
+      }
+    },
+    "playhead": {
+      "$type": "color",
+      "$value": "{text.primary}"
+    },
+    "loop": {
+      "region": {
+        "$type": "color",
+        "$value": "{accent.subtle}"
+      }
+    },
+    "note": {
+      "default": {
+        "$type": "color",
+        "$value": "{accent.$root}"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{accent.hover}"
+      },
+      "ai": {
+        "$type": "color",
+        "$value": "{ai.accent}"
+      }
+    },
+    "piano": {
+      "white": {
+        "$type": "color",
+        "$value": "{color.neutral.100}"
+      },
+      "black": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
+      }
+    }
+  }
+}

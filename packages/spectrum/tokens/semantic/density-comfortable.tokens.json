@@ -1,0 +1,14 @@
+{
+  "control": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{control.lg}"
+    }
+  },
+  "panel": {
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.6}"
+    }
+  }
+}

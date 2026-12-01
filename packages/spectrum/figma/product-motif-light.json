@@ -1,0 +1,126 @@
+{
+  "accent": {
+    "subtle": {
+      "value": "{color.teal.50}",
+      "type": "color"
+    },
+    "DEFAULT": {
+      "value": "{color.teal.700}",
+      "type": "color"
+    },
+    "hover": {
+      "value": "{color.teal.800}",
+      "type": "color"
+    },
+    "active": {
+      "value": "{color.teal.900}",
+      "type": "color"
+    },
+    "contrast": {
+      "value": "{color.neutral.0}",
+      "type": "color"
+    }
+  },
+  "motif": {
+    "harmony": {
+      "tonic": {
+        "value": "{color.teal.700}",
+        "type": "color"
+      },
+      "predominant": {
+        "value": "{color.indigo.700}",
+        "type": "color"
+      },
+      "dominant": {
+        "value": "{color.amber.800}",
+        "type": "color"
+      },
+      "secondary": {
+        "value": "{color.rose.700}",
+        "type": "color"
+      },
+      "modal": {
+        "value": "{color.violet.700}",
+        "type": "color"
+      },
+      "other": {
+        "value": "{color.neutral.600}",
+        "type": "color"
+      }
+    },
+    "node": {
+      "original": {
+        "value": "{color.teal.700}",
+        "type": "color"
+      },
+      "harmony": {
+        "value": "{color.indigo.700}",
+        "type": "color"
+      },
+      "variation": {
+        "value": "{color.rose.700}",
+        "type": "color"
+      },
+      "rhythm": {
+        "value": "{color.amber.800}",
+        "type": "color"
+      },
+      "ai": {
+        "value": "{color.violet.700}",
+        "type": "color"
+      },
+      "note": {
+        "value": "{color.blue.700}",
+        "type": "color"
+      }
+    },
+    "track": {
+      "drums": {
+        "value": "{color.amber.700}",
+        "type": "color"
+      },
+      "bass": {
+        "value": "{color.indigo.700}",
+        "type": "color"
+      },
+      "piano": {
+        "value": "{color.teal.700}",
+        "type": "color"
+      },
+      "guitar": {
+        "value": "{color.rose.700}",
+        "type": "color"
+      },
+      "vocals": {
+        "value": "{color.coral.700}",
+        "type": "color"
+      },
+      "synth": {
+        "value": "{color.violet.700}",
+        "type": "color"
+      },
+      "strings": {
+        "value": "{color.blue.700}",
+        "type": "color"
+      },
+      "other": {
+        "value": "{color.neutral.600}",
+        "type": "color"
+      }
+    },
+    "meter": {
+      "low": {
+        "value": "{color.green.700}",
+        "type": "color"
+      },
+      "high": {
+        "value": "{color.amber.700}",
+        "type": "color"
+      },
+      "clip": {
+        "value": "{color.red.700}",
+        "type": "color"
+      }
+    }
+  }
+}

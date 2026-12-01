@@ -1,0 +1,38 @@
+{
+  "control": {
+    "height": {
+      "value": "{control.md}",
+      "type": "sizing"
+    }
+  },
+  "text": {
+    "link": {
+      "value": "{accent.DEFAULT}",
+      "type": "color"
+    }
+  },
+  "focus": {
+    "ring": {
+      "value": "{accent.DEFAULT}",
+      "type": "color"
+    },
+    "width": {
+      "value": "2px",
+      "type": "sizing"
+    },
+    "offset": {
+      "value": "3px",
+      "type": "sizing"
+    }
+  },
+  "panel": {
+    "padding": {
+      "value": "{space.4}",
+      "type": "spacing"
+    },
+    "radius": {
+      "value": "{radius.lg}",
+      "type": "borderRadius"
+    }
+  }
+}

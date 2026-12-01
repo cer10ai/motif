@@ -1,0 +1,14 @@
+{
+  "control": {
+    "height": {
+      "value": "{control.xl}",
+      "type": "sizing"
+    }
+  },
+  "panel": {
+    "padding": {
+      "value": "{space.4}",
+      "type": "spacing"
+    }
+  }
+}

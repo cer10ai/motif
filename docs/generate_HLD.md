@@ -78,7 +78,7 @@ The application source code will be in a monorepo hosted on Github using the pub
 3. The application will be built incrementally by me with AI assistance. Prefer small vertical slices that are each usable end-to-end.
 4. The HLD must support AI-assisted development: a consistent monorepo layout, typed interfaces, a documented job/tool contract for workers, and architecture decision records (ADRs) for key choices.
 5. Include a lightweight testing strategy (small golden audio/MIDI/score fixtures, unit tests, integration tests per worker, mocked external services).
-6. Monorepo: the repository is `cer10ai/studio`, the monorepo for the `cer10ai` organization. The first product is `motif`, deployed to `motif.cer10.ai`. A React app (`apps/site`) will be the organization landing page at `cer10.ai` (icon, navigation, hero banner, links to products and services). A package `packages/spectrum` (`@cer10ai/spectrum`) will be the UX design system and hold brand assets. The HLD must cover build caching and affected-only builds on PRs, `develop` and `main`; version and release management; and how merges to `main` deploy the right apps, packages and services at the right versions.
+6. Monorepo: the repository is `cer10ai/studio`, the monorepo for the `cer10ai` organization. The first product is `motif`, deployed to `motif.cer10.ai`. A React app (`apps/site`) will be the organization landing page at `cer10.ai` (icon, navigation, hero banner, links to products and services). A package `packages/spectrum` (`@cer10ai/spectrum`) will be the UX design system and hold brand assets: W3C DTCG design tokens built with Style Dictionary into CSS, JSON and TypeScript (core, semantic, product and component layers; dark and light themes; `--c10-*` and `--motif-*` names), React components (icons, inputs, dialog), native (Swift, Kotlin) and Figma token outputs, and the brand kit. Motif-specific components (transport, waveform, meter, piano roll) live in `packages/motif-ui` (`@cer10ai/motif-ui`). The HLD must describe it and its accessibility gates. The HLD must cover build caching and affected-only builds on PRs, `develop` and `main`; version and release management; and how merges to `main` deploy the right apps, packages and services at the right versions.
 7. Naming conventions (the HLD must include and follow these):
    1. Primary organization name: `cer10`. Monorepo: `studio`.
    2. Top-level domains: `.ai` for products that integrate with AI (`cer10.ai`); `.dev` for development, software libraries, coding utilities and developer experience (`cer10.dev`). Products use subdomains (`motif.cer10.ai`).
@@ -125,7 +125,7 @@ Based on the above material complete the following:
    6. Testing strategy
    7. Backup/retention policy
    8. Rough monthly cost estimate
-   9. Milestone roadmap with acceptance criteria
+   9. Milestone roadmap with acceptance criteria: M0 Foundation; M1 Applications & design system (set up the site and Motif applications with Spectrum); M2 Phone melody capture; M3 Studio capture & analysis; M4 LLM agent; M5 Sheet music import; M6 Desktop companion; M7 Ableton control; M8 Generation
    10. non-goals
    11. Risks
    12. ADR index
