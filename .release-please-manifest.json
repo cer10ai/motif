@@ -3,5 +3,5 @@
   "apps/site": "0.1.0",
   "packages/motif-ui": "0.1.0",
   "packages/spectrum": "0.2.0",
-  "services/motif-api": "0.1.0"
+  "services/motif-api": "0.2.0"
 }
