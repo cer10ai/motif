@@ -31,7 +31,13 @@
 
 	@backend path /api/* /auth/*
 	handle @backend {
-		reverse_proxy motif-api:8000
+		# Recordings are uploaded here; the API enforces the exact MAX_UPLOAD_BYTES.
+		request_body {
+			max_size 110MB
+		}
+		reverse_proxy motif-api:8000 {
+			flush_interval -1
+		}
 	}
 
 	handle {
