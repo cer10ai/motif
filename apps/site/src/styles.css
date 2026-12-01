@@ -16,6 +16,7 @@ main,
 
 .site-header nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--c10-space-4);
 }
@@ -32,45 +33,30 @@ main,
   color: var(--c10-text-primary);
 }
 
-.hero {
-  padding: var(--c10-space-16) 0 var(--c10-space-12);
-  border-block-end: 2px solid transparent;
-  border-image: var(--c10-gradient-brand) 1;
-}
-
-.hero h1 {
-  max-width: 24ch;
-  margin: 0 0 var(--c10-space-4);
-  font-size: clamp(var(--c10-font-size-4xl), 6vw, var(--c10-font-size-5xl));
-  line-height: var(--c10-line-height-tight);
-  letter-spacing: var(--c10-letter-spacing-tight);
-}
-
-.hero p {
-  max-width: 48ch;
-  margin: 0 0 var(--c10-space-6);
-  color: var(--c10-text-secondary);
-  font-size: var(--c10-font-size-lg);
-}
-
 .cards {
   display: grid;
   gap: var(--c10-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin-block: var(--c10-space-6);
+}
+
+.listing {
+  display: grid;
+  gap: var(--c10-space-6);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.card {
+.listing-item {
   display: grid;
   gap: var(--c10-space-3);
   align-content: start;
   justify-items: start;
 }
 
-.card h3,
-.card p {
-  margin: 0;
+.cards .c10-button {
+  align-self: flex-start;
 }
 
 .muted,
