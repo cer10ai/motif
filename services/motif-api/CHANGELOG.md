@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/cer10ai/studio/compare/motif-api-v0.2.0...motif-api-v0.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **site:** Failing tests ([37c9860](https://github.com/cer10ai/studio/commit/37c9860bd6757ac82dbcdf5fb6bbf40707e1326e))
+
 ## [0.2.0](https://github.com/cer10ai/studio/compare/motif-api-v0.1.0...motif-api-v0.2.0) (2026-12-01)
 
 
