@@ -1,5 +1,5 @@
 {
-  "apps/motif-web": "0.2.0",
+  "apps/motif-web": "0.3.0",
   "apps/site": "0.2.2",
   "packages/motif-ui": "0.2.0",
   "packages/spectrum": "0.2.1",
