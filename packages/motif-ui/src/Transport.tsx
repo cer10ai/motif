@@ -6,7 +6,8 @@ type TransportProps = {
   looping?: boolean
   /** Position readout, e.g. `00:12.4` or `3.2.1`. Rendered with tabular numerals. */
   position?: string
-  onPlay: () => void
+  /** Omit for a record-only transport (no play/pause button). */
+  onPlay?: () => void
   onStop: () => void
   onRecord?: () => void
   onLoop?: () => void
@@ -45,13 +46,15 @@ export function Transport({
 }: TransportProps) {
   return (
     <div className="c10-transport" role="toolbar" aria-label="Transport">
-      <Control
-        action="play"
-        icon={playing ? 'pause' : 'play'}
-        label={playing ? 'Pause' : 'Play'}
-        pressed={playing}
-        onClick={onPlay}
-      />
+      {onPlay && (
+        <Control
+          action="play"
+          icon={playing ? 'pause' : 'play'}
+          label={playing ? 'Pause' : 'Play'}
+          pressed={playing}
+          onClick={onPlay}
+        />
+      )}
       <Control action="stop" icon="stop" label="Stop" onClick={onStop} />
       {onRecord && (
         <Control action="record" icon="record" label="Record" pressed={recording} onClick={onRecord} />

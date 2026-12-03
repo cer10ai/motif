@@ -132,6 +132,7 @@ PROD: dict[str, Any] = {
     "oidc_client_id": "id",
     "oidc_client_secret": "secret",
     "allowed_emails": "me@example.com",
+    "database_url": "postgresql+psycopg://motif:pw@postgres:5432/motif",
 }
 
 
@@ -147,6 +148,7 @@ def test_prod_settings_valid() -> None:
         {"session_secret": "short"},
         {"oidc_client_secret": ""},
         {"allowed_emails": ""},
+        {"database_url": "sqlite:///motif.db"},
     ],
 )
 def test_prod_settings_fail_closed(override: dict[str, Any]) -> None:

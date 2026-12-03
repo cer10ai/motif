@@ -316,7 +316,7 @@ studio/                       # GitHub: cer10ai/studio
 │   └── site/                 # cer10.ai landing page         (@cer10ai/site)              → cer10.ai
 ├── services/
 │   ├── motif-api/            # FastAPI                       (cer10ai-motif-api)
-│   └── motif-workers/        # audio/ML job handlers, one module per tool (planned)
+│   └── motif-workers/        # audio/ML job tools and runner (cer10ai-motif-workers)
 ├── packages/
 │   ├── spectrum/             # design tokens (DTCG + Style Dictionary), components, brand kit (@cer10ai/spectrum)
 │   ├── motif-ui/             # Motif UI components: transport, waveform, meter, piano roll (@cer10ai/motif-ui)
@@ -474,7 +474,7 @@ Alternatives considered: **Turborepo** (simpler, but models only the JavaScript 
 
 **Recommendation: independent semantic versions per component, driven by Conventional Commits and [Release Please](https://github.com/googleapis/release-please) in manifest mode.** Release Please is GitHub-native and free, and handles Node (`package.json`), Python (`pyproject.toml`) and generic components in one repository.
 
-- **Components** are the deployables and libraries: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui` today, later `motif-workers` and `motif-shared`. Each has its own version, `CHANGELOG.md` and tag (`motif-api-v0.2.0`). `release-please-config.json` and `.release-please-manifest.json` at the repo root list them; `bootstrap-sha` keeps the pre-monorepo history out of the first changelogs. Adding a component means adding it to both files.
+- **Components** are the deployables and libraries: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui`, `motif-workers` today, later `motif-shared`. Each has its own version, `CHANGELOG.md` and tag (`motif-api-v0.2.0`). `release-please-config.json` and `.release-please-manifest.json` at the repo root list them; `bootstrap-sha` keeps the pre-monorepo history out of the first changelogs. Adding a component means adding it to both files.
 - **Commits** follow Conventional Commits with the component as scope (`feat(motif-api): ...`, `fix(spectrum): ...`). `feat` bumps minor, `fix` patch, `!` or `BREAKING CHANGE:` bumps minor while in `0.x` (`bump-minor-pre-major`) and major afterwards. The [PR title check](../.github/workflows/pr-title.yml) enforces the format and the allowed scopes. Dependabot uses `fix(deps)` for runtime dependencies so they release, and `chore(deps-dev)` for development ones so they do not.
 - **Release PRs.** Release Please keeps one open release PR per component on `main` with the version bump and changelog (for Python it also updates `uv.lock`). Merging it creates the tag and GitHub Release.
 - **Dependents.** Release Please is path-based and does not follow the dependency graph. The deploy step asks Nx for the deployables that depend on each released component (`nx show projects --affected --files=<component>/CHANGELOG.md --projects tag:deployable`). A dependent that was not released itself is rebuilt and tagged `<version>-<short sha>` (for example `0.1.0-3fa9c12` after a `spectrum` release). Python-to-TypeScript changes will flow through the committed OpenAPI client once `motif-shared` exists.
@@ -485,12 +485,12 @@ Alternatives considered: **Changesets** (JavaScript only; Python would need a pa
 
 ### Deployment from `main`
 
-Only **deployables** (`site`, `motif-web`, `motif-api`, later `motif-workers`) become container images and are deployed. **Libraries** (`spectrum`, later `motif-shared`) never deploy by themselves; they are bundled at build time, so a library release deploys through its dependents.
+Only **deployables** (`site`, `motif-web`, `motif-api`, `motif-workers`) become container images and are deployed. **Libraries** (`spectrum`, later `motif-shared`) never deploy by themselves; they are bundled at build time, so a library release deploys through its dependents.
 
 1. **Detect.** After a release PR merges, Release Please reports the released components (`paths_released`) and tags. A manual run with `all` selects every deployable.
 2. **Select.** [`scripts/ci/deploy-plan.mjs`](../scripts/ci/deploy-plan.mjs) builds the deploy set: the released deployables plus the Nx dependents of any released library. A matrix job runs one build per deployable in the set.
 3. **Build and publish.** Each image is built from the release commit with the lockfiles pinned (`--frozen`) and pushed to `ghcr.io/cer10ai/cer10ai-<name>:<version>` and `:sha-<git>`.
-4. **Pin versions per service.** Compose uses one variable per service (`MOTIF_API_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) instead of a single `TAG`, and fails if one is missing. The server keeps them in `/home/deploy/studio/versions.env`; [`infra/deploy.sh`](../infra/deploy.sh) updates only the entries for services in the deploy set and saves the previous file as `versions.env.prev`. Services outside the set keep their running version.
+4. **Pin versions per service.** Compose uses one variable per service (`MOTIF_API_TAG`, `MOTIF_WORKERS_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) instead of a single `TAG`, and fails if one is missing. The server keeps them in `/home/deploy/studio/versions.env`; [`infra/deploy.sh`](../infra/deploy.sh) updates only the entries for services in the deploy set and saves the previous file as `versions.env.prev`. Services outside the set keep their running version.
 5. **Roll out.** Over SSH: `docker compose pull <changed>`, then `up -d --wait` for the backends (`*-api`, `*-workers`), then the web apps, then the `proxy`, followed by a Caddy config reload. API changes must stay backward compatible with the previous web build (expand, then contract), because web and API can deploy at different times.
 6. **Verify and roll back.** `--wait` gates on the container healthchecks. On any failure the script restores `versions.env.prev` and re-runs `up -d`; manual rollback is the same two steps (see the [runbook](runbooks/deploy.md)).
 7. **Dependencies.** Python dependencies install from `uv.lock` and JavaScript from `pnpm-lock.yaml`, both frozen, so an image's dependency set is fully determined by its release commit. Dependabot PRs go through the same affected pipeline and release as `fix(deps)` commits.
@@ -507,7 +507,13 @@ flowchart LR
     PX -->|"cer10.ai"| SITE["site<br/>static files"]
     PX -->|"motif.cer10.ai"| WEB["motif-web<br/>static files"]
     PX -->|"motif.cer10.ai /api, /auth"| API[motif-api]
+    API --> PG[("postgres")]
+    WRK["motif-workers"] --> PG
+    API --- VOL[("motif_storage volume")]
+    WRK --- VOL
 ```
+
+`postgres` (stock `postgres:17-alpine`, data in the `postgres_data` volume, not versioned through `versions.env`) holds the data and the job queue. `motif-api` and `motif-workers` share the `motif_storage` volume until an S3-compatible backend replaces it; `POSTGRES_PASSWORD` is the only new secret. The workers container is non-root, read-only, memory/CPU/pid limited and has its own healthcheck.
 
 Locally the same stack serves `http://localhost:8080` (site) and `http://motif.localhost:8080` (Motif). A free static host for `site` remains an alternative if running it on the VPS is not worth a service.
 
@@ -521,6 +527,8 @@ Locally the same stack serves `http://localhost:8080` (site) and `http://motif.l
 
 ### Data model sketch
 
+Implemented in Milestone 2 as the `project`, `asset` and `job` tables ([ADR-014](adr/014-melody-capture-pipeline.md)). `user_id` is the identity provider's `sub` claim (a string), there is no separate `USER` table while one account is allowed, and an export is a derived Asset produced by a tool job rather than its own table. `ANALYSIS` data (tempo, key, notes) lives in the derived MIDI Asset's `metadata` until the LLM agent needs more.
+
 ```mermaid
 erDiagram
     USER ||--o{ PROJECT : owns
@@ -533,7 +541,7 @@ erDiagram
 
     ASSET {
         uuid id
-        uuid user_id
+        string user_id
         string kind "audio | midi | score"
         string source "upload | capture | derived | adapter id"
         string storage_key
@@ -541,11 +549,13 @@ erDiagram
     }
     JOB {
         uuid id
-        uuid user_id
+        string user_id
         string tool
-        string status
+        string status "queued | running | succeeded | failed"
         json input
         json output
+        float cost_usd
+        int duration_ms
     }
 ```
 
@@ -557,12 +567,53 @@ Each worker is a self-describing tool, used by both the API and the LLM agent:
 {
   "name": "audio_to_midi",
   "description": "Transcribe an audio asset to MIDI",
-  "input_schema": { "asset_id": "uuid", "options": { "min_note_ms": 50 } },
+  "input_schema": { "asset_id": "uuid", "options": { "min_note_ms": 80, "quantize": "1/16", "tempo_bpm": null } },
   "output": { "asset_kind": "midi", "asset_id": "uuid" }
 }
 ```
 
 Rules: inputs and outputs are Assets, tools are idempotent and cache by input hash, and every call records status, duration and cost in the `JOB` table.
+
+Implemented tools (`GET /api/capabilities` lists them with their option schemas):
+
+| Tool | Input | Output | Options |
+|------|-------|--------|---------|
+| `audio_to_midi` | audio | MIDI (tempo, key, notes in `metadata`) and the normalized WAV (waveform peaks in `metadata`) | `min_note_ms` (20-1000), `quantize` (`1/4`..`1/32`), `tempo_bpm` (30-300, auto when empty) |
+| `midi_to_score` | MIDI | score Assets: `pdf` and `musicxml` | `title` |
+| `convert_audio` | audio | audio Asset | `format`: `wav` or `mp3` |
+
+### Melody capture (Milestone 2)
+
+```mermaid
+sequenceDiagram
+    actor U as Phone
+    participant W as motif-web
+    participant A as motif-api
+    participant DB as PostgreSQL (job table)
+    participant K as motif-workers
+    U->>W: Record (MediaRecorder, wake lock), stop, review
+    W->>A: POST /api/uploads (capture adapter)
+    A->>DB: asset + audio_to_midi job (one transaction)
+    A-->>W: project, asset, job
+    W->>A: GET /api/jobs/{id}/events (SSE)
+    K->>DB: claim job, report progress
+    K->>K: ffmpeg normalize, pYIN, quantize, key
+    K->>DB: MIDI + normalized WAV assets, job succeeded
+    A-->>W: job events, then project detail
+    U->>W: Adjust quantize/tempo, re-transcribe (new job)
+    U->>W: Prepare PDF / WAV / MP3 (midi_to_score, convert_audio jobs)
+    U->>A: Download, or drag the file into Ableton Live
+```
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /api/uploads` | Multipart audio (`file`, optional `source`, `project_id`, `name`); creates the Asset and starts transcription. 413 too large, 415 unsupported, 429 too many active jobs |
+| `GET /api/projects`, `GET/PATCH/DELETE /api/projects/{id}` | Takes with their assets and jobs |
+| `POST /api/jobs`, `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` | Queue a tool (201, or 200 when an identical job exists), poll it, stream its progress |
+| `GET /api/assets/{id}`, `GET /api/assets/{id}/content?download=1` | Metadata and file (range requests, attachment on demand) |
+| `GET /api/capabilities` | Enabled adapters, upload limit and tool descriptions |
+
+Every query filters by `user_id`, uploads are checked by extension and magic number and decoded only in the worker, and the web app records locally, keeps the recording if the upload fails, and offers upload only where recording is unavailable. Download links set `DownloadURL` drag data so Chrome on desktop can drag the file straight into Ableton Live.
 
 ## 7. Testing Strategy
 
@@ -611,7 +662,7 @@ Each milestone is usable on its own, so the application is useful early and grow
 |---|-----------|---------------------|
 | M0 | Foundation | Monorepo, CI, Docker Compose, deployed behind HTTPS, OIDC login restricted to me, installable PWA on my phone |
 | M1 | Applications & design system | Set up the `site` landing page and `motif-web` application shell using the shared Spectrum design system; tokens, dark/light themes, reusable components and brand assets are integrated; responsive, accessible UI and design reference are available |
-| M2 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite |
+| M2 | Phone melody capture | Record a melody on the phone; upload; transcription to MIDI; export MIDI, audio and PDF sheet music; download on desktop and drag into Ableton Live Lite. **Implemented** ([ADR-014](adr/014-melody-capture-pipeline.md), [Melody capture](#melody-capture-milestone-2)); transcription accuracy on real singing and the iOS wake-lock behavior are verified manually on a phone |
 | M3 | Studio capture & analysis | Record via the Focusrite in the desktop browser (audio, plus MIDI from keys); tempo/key analysis; stem separation; WAV/MIDI export |
 | M4 | LLM agent | Chat-driven analysis and tagging that calls worker tools; budget cap and job cost log in place |
 | M5 | Sheet music import | OMR import with a review step |
@@ -652,3 +703,4 @@ Initial records capture proposed decisions and outstanding validation:
 11. [ADR-011: Deploy pipeline and shared proxy](adr/011-deploy-pipeline-and-shared-proxy.md)
 12. [ADR-012: Spectrum design tokens with Style Dictionary](adr/012-spectrum-design-tokens.md)
 13. [ADR-013: Motif UI package, native token outputs and Figma sync](adr/013-motif-ui-native-and-figma.md)
+14. [ADR-014: Melody capture pipeline (job table queue, worker tools, file storage, engraving)](adr/014-melody-capture-pipeline.md)

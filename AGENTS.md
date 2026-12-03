@@ -11,7 +11,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 - **`spectrum`**: the UX design-system package (`@cer10ai/spectrum`), consumed by `site`, `motif-web` and future apps: W3C DTCG tokens built with Style Dictionary (CSS, JSON, TypeScript, Swift, Kotlin, Tokens Studio), dark/light themes, React components (icons, inputs, dialog) and the brand kit.
 - **`motif-ui`**: Motif-specific React components (`@cer10ai/motif-ui`: transport, waveform, audio meter, piano roll) on Spectrum tokens, see [ADR-013](docs/adr/013-motif-ui-native-and-figma.md).
 
-**Status:** Milestone 0 (foundation) is scaffolded: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA shell. The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M8 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
+**Status:** Milestones 0 (foundation) and 2 (phone melody capture) are implemented: monorepo, Nx affected CI, Release Please releases, Docker Compose with a shared proxy, OIDC login, installable PWA, recording/upload, melody transcription, MIDI/audio/PDF export (see the HLD, "Melody capture"). The architecture is defined in [docs/HLD.md](docs/HLD.md); code is built incrementally by milestone (M0–M8 in the HLD). Do not assume a directory, tool or command exists until you have checked the repo. Do not create further packages, apps or services unless asked.
 
 ## Source of truth
 
@@ -42,20 +42,20 @@ Apply these to every new package, service, folder, image and doc. Full detail in
 3. **npm packages:** `@cer10ai/<product>-<area>`, e.g. `@cer10ai/motif-web`. Org-level packages and apps drop the product: `@cer10ai/spectrum`, `@cer10ai/site`.
 4. **Services, images, Python distributions:** `cer10ai-<product>-<area>`, e.g. `cer10ai-motif-api`; org-level deployables are `cer10ai-<name>` (`cer10ai-site`). Python import names use underscores: `cer10ai_motif_api`. Images: `ghcr.io/cer10ai/cer10ai-motif-api`.
 5. **Folders:** top-level folders have no org prefix (`apps/`, `docs/`, `infra/`, `services/`, `packages/`). Product-specific apps, services and packages are prefixed with the product: `apps/motif-web/`, `services/motif-api/`. Org-level units are unprefixed: `apps/site/`, `packages/spectrum/`. Product-specific files in shared folders are prefixed too (`infra/motif-api.Dockerfile`).
-6. **Compose services:** `motif-api`, `motif-web` for Motif (project `cer10ai`); org-level ones are unprefixed (`site`, `proxy`). Server deploy dir: `/home/deploy/studio`. Repo: GitHub org `cer10ai`, repository `studio`.
+6. **Compose services:** `motif-api`, `motif-workers`, `motif-web` for Motif (project `cer10ai`); org-level ones are unprefixed (`site`, `proxy`); `postgres` is the stock database image. Server deploy dir: `/home/deploy/studio`. Repo: GitHub org `cer10ai`, repository `studio`.
 7. **User-facing text** (page title, PWA name, cookies) uses only the product name: Motif / `motif_session`.
 8. **Commits and tags:** Conventional Commits with the component as scope (`feat(motif-api): ...`); tags are `<component>-v<semver>` (`motif-api-v0.2.0`).
 
 ## Layout
 
-Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `apps/site/`, `services/motif-api/`, `packages/spectrum/`, `packages/motif-ui/`, `infra/`, `scripts/ci/`, `docs/`. Items marked *(planned)* must not be created until asked.
+Create folders only when the milestone needs them. Present now: `apps/motif-web/`, `apps/site/`, `services/motif-api/`, `services/motif-workers/`, `packages/spectrum/`, `packages/motif-ui/`, `infra/`, `scripts/ci/`, `docs/`. Items marked *(planned)* must not be created until asked.
 
 ```text
 apps/motif-web/         Motif React + TS PWA              → motif.cer10.ai
 apps/motif-companion/   Motif Tauri desktop companion (planned, later)
 apps/site/              cer10.ai landing page             → cer10.ai
-services/motif-api/     FastAPI
-services/motif-workers/ audio/ML tools, one module per tool (planned)
+services/motif-api/     FastAPI: auth, projects/assets/jobs API, database models and migrations (Alembic), job queue, adapters, file storage
+services/motif-workers/ audio/ML tools (pure functions over files) and the job runner; depends on the motif-api package
 packages/spectrum/      design tokens (tokens/, built by build/ with Style Dictionary into dist/ and figma/), components (src/), brand kit (brand/)
 packages/motif-ui/      Motif UI components (transport, waveform, meter, piano roll) on Spectrum tokens
 packages/motif-shared/  OpenAPI-generated client, job schemas (planned)
@@ -73,16 +73,16 @@ Tooling: pnpm workspaces (TypeScript), `uv` (Python), Nx (task graph, affected b
 - **Affected only:** CI runs lint, type-check, test and build for changed projects and their dependents (`nx affected`); a single `ci-gate` job is the required check. A `spectrum` change rebuilds `site` and `motif-web`; `infra/` is a project every deployable depends on. `lint`, `typecheck` and `test` depend on `^build`, so `spectrum`'s generated `dist/` exists before its dependents are checked.
 - **Nx projects:** JS projects get targets from `package.json` scripts and are named/tagged under `nx` in `package.json` (`deployable` tag = ships as an image). The Python project uses `project.json`. A new component needs: Nx name/tags, an entry in `release-please-config.json` and `.release-please-manifest.json`, and (if deployable) `infra/<name>.Dockerfile`, a Compose service with a `<NAME>_TAG` variable, and a proxy route.
 - **Versions:** independent semver per component via Release Please; images are tagged `:<version>` and `:sha-<git>`, never deployed as `:latest`.
-- **Deploys:** only deployables (apps, services) ship. Libraries (`spectrum`, later `motif-shared`) ship through their dependents. Each service has its own version variable (`MOTIF_API_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) in `versions.env` on the server, managed by `infra/deploy.sh`; rollback restores the previous file. Infra-only changes deploy through a manual Release workflow run with `all`.
+- **Deploys:** only deployables (apps, services) ship. Libraries (`spectrum`, later `motif-shared`) ship through their dependents. Each service has its own version variable (`MOTIF_API_TAG`, `MOTIF_WORKERS_TAG`, `MOTIF_WEB_TAG`, `SITE_TAG`) in `versions.env` on the server, managed by `infra/deploy.sh`; rollback restores the previous file. Infra-only changes deploy through a manual Release workflow run with `all`.
 - **Compatibility:** web and API deploy independently, so keep API changes backward compatible with the previous web build.
 
 ## Commands
 
 Run from the repo root (Nx runs JS and Python projects and caches results):
 
-- `pnpm install`; `uv sync` in `services/motif-api/` for the Python environment
+- `pnpm install`; `uv sync` in `services/motif-api/` and `services/motif-workers/` for the Python environments
 - `pnpm run check` runs lint, type-check, test and build for every project; `pnpm run affected` only for what changed vs the base branch
-- Single targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; one project: `pnpm exec nx run motif-api:test` (names: `motif-web`, `motif-api`, `site`, `spectrum`, `motif-ui`)
+- Single targets: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; one project: `pnpm exec nx run motif-api:test` (names: `motif-web`, `motif-api`, `motif-workers`, `site`, `spectrum`, `motif-ui`)
 - `pnpm run test:ci-scripts` runs the CI helper tests
 - Design tokens: `pnpm --filter @cer10ai/spectrum build` regenerates `packages/spectrum/dist/` (git-ignored) and `packages/spectrum/figma/` (committed; required before running app tooling directly, and run for you by `pnpm dev` in an app and by Nx); `pnpm --filter @cer10ai/spectrum dev` rebuilds on token changes
 - TypeScript is pinned to 6.x because typescript-eslint does not support 7.x yet; revisit when it does.
@@ -90,14 +90,20 @@ Run from the repo root (Nx runs JS and Python projects and caches results):
 Python API (run in `services/motif-api/`):
 
 - `uv run pytest` test, `uv run ruff check .` lint, `uv run ruff format .` format, `uv run pyright` type check
-- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`)
+- Dev server: `AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload` (port 8000; `APP_ENV` defaults to `local`; data goes to SQLite and files under `.data/`, both git-ignored; `DATABASE_URL`/`STORAGE_DIR` override them)
+
+Audio workers (run in `services/motif-workers/`; the tests need `ffmpeg` on the PATH and skip the ones that do, and `uv sync` pins Python 3.12 through `.python-version`):
+
+- Same checks as the API: `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`, `uv run pyright`
+- Runner for local development, next to the API dev server and with the same `DATABASE_URL`/`STORAGE_DIR`: `uv run python -m cer10ai_motif_workers`. Without it uploads stay `queued`.
+- A new tool needs: a pure function and options model in `src/cer10ai_motif_workers/`, a handler in `handlers.py`, and a matching `ToolSpec` in `services/motif-api/src/cer10ai_motif_api/tools.py` (a test keeps the two in sync).
 
 Frontends (from the repo root):
 
 - Motif: `pnpm --filter @cer10ai/motif-web dev` (port 5173; proxies `/api` and `/auth` to `localhost:8000`)
 - Landing page: `pnpm --filter @cer10ai/site dev` (port 5174; the token and component reference is at `/design/`)
 
-Stack (from `infra/`): copy `.env.example` to `.env.local` (set `APP_ENV=local`, `BASE_URL=http://motif.localhost:8080`, `HTTP_PORT=8080`, `AUTH_DISABLED=true`), then
+Stack (from `infra/`): copy `.env.example` to `.env.local` (set `APP_ENV=local`, `BASE_URL=http://motif.localhost:8080`, `HTTP_PORT=8080`, `AUTH_DISABLED=true`, `POSTGRES_PASSWORD=<any URL-safe value>`), then
 `ENV_FILE=.env.local docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.local up --build`.
 Open `http://localhost:8080` (site) and `http://motif.localhost:8080` (Motif).
 Deploying: [docs/runbooks/deploy.md](docs/runbooks/deploy.md).

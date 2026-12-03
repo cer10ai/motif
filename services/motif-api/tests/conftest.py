@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -37,7 +38,7 @@ def oidc() -> FakeOidc:
 
 
 @pytest.fixture
-def make_client(oidc: FakeOidc) -> Callable[..., TestClient]:
+def make_client(oidc: FakeOidc, tmp_path: Path) -> Callable[..., TestClient]:
     def _make(**overrides: Any) -> TestClient:
         test_settings: dict[str, Any] = {
             "app_env": "local",
@@ -49,6 +50,8 @@ def make_client(oidc: FakeOidc) -> Callable[..., TestClient]:
             "oidc_client_secret": "test-client-secret",
             "allowed_emails": "me@example.com",
             "auth_disabled": False,
+            "database_url": "sqlite://",
+            "storage_dir": str(tmp_path / "storage"),
         }
         test_settings.update(overrides)
         settings = Settings(_env_file=None, **test_settings)  # pyright: ignore[reportCallIssue]
