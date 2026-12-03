@@ -57,7 +57,7 @@ jobs:
           key: nx-${{ runner.os }}-${{ github.sha }}
           restore-keys: nx-${{ runner.os }}-
       # Base = merge base with the target branch (PRs) or the last successful run (pushes).
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@v5
         if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
         with:
           main-branch-name: ${{ github.base_ref || github.ref_name }}
