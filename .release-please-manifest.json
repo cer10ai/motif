@@ -4,5 +4,5 @@
   "packages/motif-ui": "0.2.0",
   "packages/spectrum": "0.2.1",
   "services/motif-api": "0.2.1",
-  "services/motif-workers": "0.1.0"
+  "services/motif-workers": "0.2.0"
 }
