@@ -11,7 +11,7 @@
 
 | Unit | What it is | Where | Status |
 |------|-----------|-------|--------|
-| **Motif** | AI + DAW application for music creation, analysis and experimentation. Personal-use, hosted PWA | `motif.cer10.ai` | M0 scaffolded |
+| **Motif** | AI + DAW application for music creation, analysis and experimentation. Personal-use, hosted PWA | `motif.cer10.ai` | M0 and M2 (phone melody capture) implemented |
 | **site** | React landing page for the organization: icon, navigation, hero banner, links to products and services | `cer10.ai` | minimal scaffold |
 | **motif-ui** | Motif components: transport, waveform, meter, piano roll | `@cer10ai/motif-ui` (library, not deployed) | implemented |
 | **spectrum** | Design system: DTCG tokens (Style Dictionary → CSS, TS, Swift, Kotlin, Figma), themes, icons, inputs, dialog, brand kit; shared by the frontends | `@cer10ai/spectrum` (library, not deployed) | implemented; reference at `cer10.ai/design/` |
@@ -24,7 +24,8 @@ Design: [docs/HLD.md](docs/HLD.md) (Motif architecture, plus monorepo, caching, 
 |------|----------|
 | `apps/motif-web/` | Motif React + TypeScript PWA (Vite), `@cer10ai/motif-web` |
 | `apps/site/` | `cer10.ai` landing page (Vite + React), `@cer10ai/site` |
-| `services/motif-api/` | FastAPI API with OIDC login (uv), `cer10ai-motif-api` |
+| `services/motif-api/` | FastAPI API: OIDC login, projects/assets/jobs, PostgreSQL models and queue (uv), `cer10ai-motif-api` |
+| `services/motif-workers/` | Audio tools (pitch tracking, MIDI, sheet music, encoding) and the job runner (uv), `cer10ai-motif-workers` |
 | `packages/motif-ui/` | Motif UI components, `@cer10ai/motif-ui` |
 | `packages/spectrum/` | Design tokens, components and brand kit, `@cer10ai/spectrum` ([README](packages/spectrum/README.md)) |
 | `infra/` | Dockerfiles, Caddyfiles (shared proxy, static apps), Docker Compose, `deploy.sh` |
@@ -36,9 +37,13 @@ Design: [docs/HLD.md](docs/HLD.md) (Motif architecture, plus monorepo, caching, 
 ```bash
 pnpm install
 cd services/motif-api && uv sync && cd ../..
+cd services/motif-workers && uv sync && cd ../..   # needs ffmpeg on the PATH for the tests
 
-# API (http://localhost:8000)
+# API (http://localhost:8000; SQLite and files under .data/)
 cd services/motif-api && AUTH_DISABLED=true uv run uvicorn cer10ai_motif_api.main:get_app --factory --reload
+
+# Worker: processes uploads (run with the same environment as the API)
+cd services/motif-workers && uv run python -m cer10ai_motif_workers
 
 # Motif web (http://localhost:5173, proxies /api and /auth to the API)
 pnpm --filter @cer10ai/motif-web dev

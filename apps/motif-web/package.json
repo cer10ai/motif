@@ -22,6 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cer10ai/motif-ui": "workspace:*",
     "@cer10ai/spectrum": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
