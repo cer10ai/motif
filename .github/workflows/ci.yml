@@ -46,6 +46,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: uv sync --frozen
         working-directory: services/motif-api
+      - run: uv sync --frozen
+        working-directory: services/motif-workers
+      # The audio worker tests decode and encode real files.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - uses: actions/cache@v4
         with:
           path: .nx/cache

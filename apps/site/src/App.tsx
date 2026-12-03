@@ -1,6 +1,6 @@
-import { Button, Card, HeroBanner } from '@cer10ai/spectrum'
-import heroBanner from '@cer10ai/spectrum/brand/marketing/hero-banner.svg'
-import { products, services, type Product } from './products'
+import { Button, Card, HeroBanner, Logo, ThemeToggle } from '@cer10ai/spectrum';
+import heroBanner from '@cer10ai/spectrum/brand/marketing/hero-banner.svg';
+import { products, services, type Product } from './products';
 
 function Listing({ id, title, items, empty }: { id: string; title: string; items: Product[]; empty: string }) {
   return (
@@ -29,7 +29,6 @@ function Listing({ id, title, items, empty }: { id: string; title: string; items
 export default function App() {
   return (
     <>
-      {/* TODO (cer10): Temporary remove header since HeroBanner and Cards cover the main content
       <header className="site-header">
         <Logo />
         <nav aria-label="Primary">
@@ -39,7 +38,7 @@ export default function App() {
           <ThemeToggle />
         </nav>
       </header> 
-      */}
+     
       <main>
         <HeroBanner
           title="Explore. Discover. Create."

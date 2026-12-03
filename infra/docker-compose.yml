@@ -1,6 +1,6 @@
 name: cer10ai
 
-# Image versions come from per-service variables (MOTIF_API_TAG, MOTIF_WEB_TAG, SITE_TAG). In
+# Image versions come from per-service variables (MOTIF_API_TAG, MOTIF_WORKERS_TAG, MOTIF_WEB_TAG, SITE_TAG). In
 # prod they live in versions.env next to this file; the deploy workflow updates only the
 # services it releases:
 #   docker compose --env-file .env --env-file versions.env up -d --wait
@@ -10,6 +10,14 @@ services:
     image: ${IMAGE_PREFIX}-motif-api:${MOTIF_API_TAG:?set MOTIF_API_TAG}
     restart: unless-stopped
     env_file: ${ENV_FILE:-.env}
+    environment:
+      DATABASE_URL: postgresql+psycopg://motif:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/motif
+      STORAGE_DIR: /data/storage
+    volumes:
+      - motif_storage:/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -22,6 +30,54 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s
+
+  # Audio/ML jobs. Untrusted media is decoded and parsed only here, never in the API process.
+  motif-workers:
+    image: ${IMAGE_PREFIX}-motif-workers:${MOTIF_WORKERS_TAG:?set MOTIF_WORKERS_TAG}
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env}
+    environment:
+      DATABASE_URL: postgresql+psycopg://motif:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/motif
+      STORAGE_DIR: /data/storage
+    volumes:
+      - motif_storage:/data/storage
+    tmpfs:
+      - /tmp:size=2g
+    depends_on:
+      postgres:
+        condition: service_healthy
+      motif-api:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 256
+    healthcheck:
+      # The worker touches this file on every poll.
+      test: ["CMD-SHELL", "test -n \"$(find /tmp/worker-alive -mmin -2 2>/dev/null)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: motif
+      POSTGRES_DB: motif
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U motif -d motif"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
       start_period: 10s
 
   motif-web:
@@ -76,3 +132,5 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+  postgres_data:
+  motif_storage:

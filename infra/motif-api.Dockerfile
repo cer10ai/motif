@@ -9,7 +9,8 @@ COPY services/motif-api/src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12-slim
-RUN useradd --system --no-create-home --uid 10001 app
+RUN useradd --system --no-create-home --uid 10001 app \
+    && mkdir -p /data/storage && chown 10001 /data/storage
 COPY --from=build /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER 10001

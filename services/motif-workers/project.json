@@ -1,0 +1,28 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "motif-workers",
+  "projectType": "application",
+  "tags": ["deployable", "python"],
+  "implicitDependencies": ["infra", "motif-api"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "cwd": "services/motif-workers",
+        "commands": ["uv run ruff check .", "uv run ruff format --check ."],
+        "parallel": false
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "cwd": "services/motif-workers", "command": "uv run pyright" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "cwd": "services/motif-workers", "command": "uv run pytest" }
+    }
+  }
+}

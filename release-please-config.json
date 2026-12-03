@@ -10,6 +10,17 @@
     "apps/site": { "release-type": "node", "component": "site" },
     "packages/motif-ui": { "release-type": "node", "component": "motif-ui" },
     "packages/spectrum": { "release-type": "node", "component": "spectrum" },
+    "services/motif-workers": {
+      "release-type": "python",
+      "component": "motif-workers",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name=='cer10ai-motif-workers')].version"
+        }
+      ]
+    },
     "services/motif-api": {
       "release-type": "python",
       "component": "motif-api",
