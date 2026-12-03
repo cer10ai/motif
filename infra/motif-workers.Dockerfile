@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context: repository root. motif-workers depends on the motif-api package (shared database,
 # storage and job-queue code), so both source trees are copied.
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app/services/motif-workers
@@ -11,7 +11,7 @@ COPY services/motif-workers/pyproject.toml services/motif-workers/uv.lock ./
 COPY services/motif-workers/src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-editable
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 # ffmpeg decodes and encodes untrusted media; the container runs as a non-root user with a
 # read-only root filesystem (see docker-compose.yml), so caches live under /tmp.
 RUN apt-get update \
