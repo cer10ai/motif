@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2](https://github.com/cer10ai/studio/compare/site-v0.2.1...site-v0.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **site:** Failing tests ([37c9860](https://github.com/cer10ai/studio/commit/37c9860bd6757ac82dbcdf5fb6bbf40707e1326e))
+* **site:** Failing tests ([a02b6d6](https://github.com/cer10ai/studio/commit/a02b6d61e96cae9111d55f9f14f25bd1949ea073))
+* **site:** Hide header on landing ([c13ae40](https://github.com/cer10ai/studio/commit/c13ae40a9e99b843c3928e0ddccba0eed498639a))
+* **site:** Hide header on landing ([cb093dd](https://github.com/cer10ai/studio/commit/cb093dd57c3de9ca4ce3c03b1d29ff93bde92e2a))
+
 ## [0.2.1](https://github.com/cer10ai/studio/compare/site-v0.2.0...site-v0.2.1) (2026-12-01)
 
 
